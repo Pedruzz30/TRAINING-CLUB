@@ -32,4 +32,16 @@ Astro Check, build e Playwright. Para visualizar o build: `npm.cmd run preview -
 - tests/e2e: regressões
 - .github/workflows: CI (se disponível)
 
-Migração do protótipo para Astro 6, sem redesign, GSAP ou publicação. Preservamos a main até validação. O primeiro npm install gera package-lock.json; versioná-lo após validação e usar npm ci na CI. Antes de publicar, confirmar nome, marca, conteúdo, autorização de imagens, contato, endereço, horários, modalidades e SEO. Manter noindex até aprovação.
+Versão 0.3.0: Astro 6, TypeScript, GSAP/ScrollTrigger, fontes locais via Fontsource e design tokens Athletic Heritage. Preservamos a main até validação. O primeiro npm install gera ou atualiza package-lock.json; versioná-lo após validação. A CI usa npm ci quando o lockfile existe; sem ele, usa npm install e sinaliza a ausência. Antes de publicar, confirmar nome, marca, conteúdo, autorização de imagens, contato, endereço, horários, modalidades e SEO. Manter noindex até aprovação.
+
+## Desenvolvimento e testes simultâneos
+
+- Astro dev: 4321 por padrão.
+- Playwright: preview isolado em 4322 (não reutiliza outro servidor).
+- `npm.cmd run quality` verifica tipos, build e testes de navegador.
+
+## Movimento e tipografia
+
+Barlow Condensed 900, Manrope Variable e IBM Plex Mono 400 são empacotadas localmente pelo Astro. GSAP/ScrollTrigger controla a entrada da hero, revelações progressivas e parallax apenas em telas maiores com ponteiro preciso. A preferência por movimento reduzido desativa os efeitos; conteúdo permanece disponível sem JavaScript. O menu possui transições CSS e mantém suporte ao teclado.
+
+Sem redesign integral, mídia Flow ou deploy nesta etapa. Validar visualmente a nova tipografia e confirmar todos os testes antes de mesclar. Consulte `docs/motion.md`.
