@@ -186,3 +186,47 @@ test('navigation without JS', async ({ browser }) => {
   }
 });
 
+test('local typography loads without third-party font requests', async ({ page }) => {
+  const externalFontRequests: string[] = [];
+  page.on('request', request => {
+    if (request.resourceType() === 'font' && new URL(request.url()).origin !== 'http://127.0.0.1:4322') {
+      externalFontRequests.push(request.url());
+    }
+  });
+  await page.goto('/');
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const families = Array.from(document.fonts).filter(font => font.status === 'loaded').map(font => font.family.replaceAll('"', '').replaceAll("'", ''));
+    return {
+      display: getComputedStyle(document.querySelector('h1')!).fontFamily,
+      body: getComputedStyle(document.body).fontFamily,
+      families,
+    };
+  });
+  expect(fonts.display).toContain('Barlow Condensed');
+  expect(fonts.body).toContain('Manrope Variable');
+  expect(fonts.families).toContain('Barlow Condensed');
+  expect(fonts.families).toContain('Manrope Variable');
+  expect(fonts.families).toContain('IBM Plex Mono');
+  expect(externalFontRequests).toEqual([]);
+});
+
+test('GSAP activates, reveals sections and respects a live reduced-motion change', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-motion', 'active');
+  const intro = page.locator('.intro-grid');
+  await intro.scrollIntoViewIfNeeded();
+  await expect(intro).toHaveCSS('opacity', '1');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(root).not.toHaveAttribute('data-motion', 'active');
+  await expect(page.locator('.founder .reveal').first()).toHaveCSS('opacity', '1');
+  await expect(page.locator('.hero-line').first()).toHaveCSS('clip-path', 'none');
+});
+
+test('headings and content are visible on deep links', async ({ page }) => {
+  await page.goto('/#fundador');
+  await expect(page.locator('#fundador h2')).toBeVisible();
+  await expect(page.locator('#fundador h2')).toContainText('próximo nível');
+});
