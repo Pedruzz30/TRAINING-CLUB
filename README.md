@@ -45,3 +45,7 @@ Versão 0.4.0: Astro 6, TypeScript, GSAP/ScrollTrigger, fontes locais via Fontso
 Barlow Condensed 900, Manrope Variable e IBM Plex Mono 400 são empacotadas localmente pelo Astro. GSAP/ScrollTrigger controla a entrada da hero, revelações progressivas e parallax apenas em telas maiores com ponteiro preciso. A preferência por movimento reduzido desativa os efeitos; conteúdo permanece disponível sem JavaScript. O menu possui transições CSS e mantém suporte ao teclado.
 
 Redesign editorial 0.4.0 implementado: hero, essência, filosofia, fundador, contato, FAQ e rodapé. Consulte `docs/motion.md` e `docs/campaign-media.md`. As imagens atuais são reutilizadas; vídeos do Flow e deploy ainda pendentes. Validar visualmente e confirmar todos os testes antes de mesclar.
+
+## Produção audiovisual — V0.5 (pré-produção)
+
+O storyboard e os prompts de geração estão em [docs/flow-production.md](docs/flow-production.md). Começar pela Hero desktop, validar antes de gerar outras cenas. O script `node scripts/prepare-media.mjs desktop|mobile <master.mp4>` usa FFmpeg/ffprobe no PATH para gerar os dois formatos de entrega. A aplicação continua em 0.4.0 e em modo imagem até receber vídeos aprovados; não habilitar arquivos inexistentes.
