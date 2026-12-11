@@ -1,0 +1,13 @@
+:root {
+  --ivy:#151c17;
+  --forest:#263c30;
+  --olive:#626d50;
+  --sage:#b6bda0;
+  --ivory:#e8e2d3;
+  --charcoal:#292b28;
+  --line:#ffffff26;
+  --muted:#b7b9ab;
+  --max:1440px;
+  --pad:clamp(22px,5.5vw,86px);
+  --display:'Arial Narrow','Liberation Sans Narrow','Arial',sans-serif
+}
