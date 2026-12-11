@@ -230,3 +230,33 @@ test('headings and content are visible on deep links', async ({ page }) => {
   await expect(page.locator('#fundador h2')).toBeVisible();
   await expect(page.locator('#fundador h2')).toContainText('próximo nível');
 });
+
+test('editorial layout fits common viewport widths', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 768, 1024, 1440, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const sizes = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(sizes.content, 'overflow at ' + width + 'px').toBeLessThanOrEqual(sizes.viewport + 1);
+    const hero = page.locator('.hero-line').first();
+    expect(await hero.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'hero title at ' + width + 'px').toBe(true);
+  }
+});
+
+test('image-only campaign fallback uses responsive sources without video downloads', async ({ page }) => {
+  const mediaRequests: string[] = [];
+  page.on('request', request => { if (request.resourceType() === 'media') mediaRequests.push(request.url()); });
+  await page.goto('/');
+  const picture = page.locator('.campaign-media picture');
+  await expect(picture).toHaveCount(1);
+  await expect(picture.locator('source[type="image/avif"]')).toHaveCount(1);
+  await expect(picture.locator('source[type="image/webp"]')).toHaveCount(1);
+  await expect.poll(() => picture.locator('img').evaluate(el => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('[data-campaign-video]')).toHaveCount(0);
+  await expect(page.locator('[data-campaign-toggle]')).toHaveCount(0);
+  expect(mediaRequests).toEqual([]);
+});
