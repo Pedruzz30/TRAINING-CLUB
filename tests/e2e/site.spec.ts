@@ -1,54 +1,188 @@
+
 import { test, expect } from '@playwright/test';
+
 test('brand, preview, images and anchors', async ({ page }) => {
   const errors: string[] = [];
+
   page.on('pageerror', error => errors.push(error.message));
+
   await page.goto('/');
+
   await expect(page).toHaveTitle(/LUCAND/);
   await expect(page.locator('h1')).toContainText('A EVOLUÇÃO');
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
-  for (const id of ['inicio', 'essencia', 'treinamento', 'fundador', 'contato']) {
+
+  await expect(page.locator('meta[name="robots"]'))
+    .toHaveAttribute('content', 'noindex,nofollow');
+
+  for (const id of [
+    'inicio',
+    'essencia',
+    'treinamento',
+    'fundador',
+    'contato',
+  ]) {
     await expect(page.locator('#' + id)).toHaveCount(1);
   }
+
   for (const image of await page.locator('main img').all()) {
     await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate(el => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0)).toBe(true);
+
+    await expect.poll(() =>
+      image.evaluate(el =>
+        el instanceof HTMLImageElement &&
+        el.complete &&
+        el.naturalWidth > 0
+      )
+    ).toBe(true);
   }
+
   expect(errors).toEqual([]);
 });
+
 test('navigation and FAQ', async ({ page }, info) => {
   await page.goto('/');
+
   const menu = page.locator('.menu');
+
   if (info.project.name === 'mobile') {
     await menu.click();
     await expect(menu).toHaveAttribute('aria-expanded', 'true');
+
     await page.keyboard.press('Escape');
     await expect(menu).toHaveAttribute('aria-expanded', 'false');
+
     await menu.click();
   }
-  await page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'O fundador' }).click();
+
+  await page
+    .getByRole('navigation', { name: 'Navegação principal' })
+    .getByRole('link', { name: 'O fundador' })
+    .click();
+
   await expect(page).toHaveURL(/#fundador$/);
-  if (info.project.name === 'mobile') await expect(menu).toHaveAttribute('aria-expanded', 'false');
+
+  if (info.project.name === 'mobile') {
+    await expect(menu).toHaveAttribute('aria-expanded', 'false');
+  }
+
   await page.locator('summary').first().click();
-  await expect(page.locator('details').first()).toHaveAttribute('open', '');
+
+  await expect(page.locator('details').first())
+    .toHaveAttribute('open', '');
 });
-test('320px without overflow', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
+
+test('320px without overflow', async ({ page }, testInfo) => {
+  await page.setViewportSize({
+    width: 320,
+    height: 720,
+  });
+
   await page.goto('/');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+
+  const result = await page.evaluate(() => {
+    const root = document.documentElement;
+    const viewport = root.clientWidth;
+
+    const elements = Array.from(document.querySelectorAll('*'))
+      .map(element => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+
+        return {
+          tag: element.tagName,
+          id: element.id || null,
+          className: element.getAttribute('class'),
+          parentClass: element.parentElement?.getAttribute('class'),
+          width: Math.round(rect.width),
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          overflowRight: Math.max(0, Math.round(rect.right - viewport)),
+          overflowLeft: Math.max(0, Math.round(-rect.left)),
+          cssWidth: style.width,
+          minWidth: style.minWidth,
+          maxWidth: style.maxWidth,
+          display: style.display,
+          position: style.position,
+          whiteSpace: style.whiteSpace,
+          overflowX: style.overflowX,
+          transform: style.transform,
+        };
+      })
+      .filter(element =>
+        element.width > 0 &&
+        (element.overflowRight > 1 || element.overflowLeft > 1)
+      )
+      .sort((a, b) =>
+        Math.max(b.overflowRight, b.overflowLeft) -
+        Math.max(a.overflowRight, a.overflowLeft)
+      );
+
+    return {
+      innerWidth: window.innerWidth,
+      clientWidth: viewport,
+      scrollWidth: root.scrollWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      totalOverflow: Math.max(0, root.scrollWidth - viewport),
+      elements: elements.slice(0, 25),
+    };
+  });
+
+  if (result.scrollWidth > result.clientWidth + 1) {
+    console.log('\n=== OVERFLOW DIAGNOSTIC ===\n');
+    console.log(JSON.stringify(result, null, 2));
+
+    await testInfo.attach('overflow-diagnostic', {
+      body: JSON.stringify(result, null, 2),
+      contentType: 'application/json',
+    });
+
+    await testInfo.attach('overflow-screenshot', {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: 'image/png',
+    });
+  }
+
+  expect(
+    result.scrollWidth,
+    `Overflow horizontal de ${result.totalOverflow}px`
+  ).toBeLessThanOrEqual(result.clientWidth + 1);
 });
+
 test('reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
+
   await page.goto('/');
-  await expect(page.locator('.intro-grid')).toHaveCSS('opacity', '1');
+
+  await expect(page.locator('.intro-grid'))
+    .toHaveCSS('opacity', '1');
 });
+
 test('navigation without JS', async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: {
+      width: 390,
+      height: 844,
+    },
+  });
+
   try {
     const page = await context.newPage();
+
     await page.goto('/');
-    const link = page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', { name: 'O fundador' });
+
+    const link = page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('link', { name: 'O fundador' });
+
     await expect(link).toBeVisible();
+
     await link.click();
+
     await expect(page).toHaveURL(/#fundador$/);
-  } finally { await context.close(); }
+  } finally {
+    await context.close();
+  }
 });
+
