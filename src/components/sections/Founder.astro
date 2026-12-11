@@ -1,5 +1,24 @@
 ---
+import { Image } from 'astro:assets';
 import { site } from '../../data/site';
 import training from '../../../assets/training.webp';
 ---
-<section class="founder section" id="fundador"><div class="wrap founder-grid"><div class="record reveal"><img src={training.src} alt="Registro de treino com relógio Garmin publicado em novembro de 2022" width="568" height="555" loading="lazy"><div class="record-top"><span class="record-label micro">Arquivo de treino</span><span class="micro">02 NOV 2022</span></div><div class="record-data"><div><span class="micro">Ritmo registrado</span><br><strong>2:58<small>/km</small></strong></div><div class="micro">4,51 km<br>Registro do fundador</div></div></div><div class="reveal"><div class="eyebrow" style="color:var(--sage)">03 / A história por trás do nome</div><h2 class="display">Do primeiro<br>passo ao<em>próximo nível.</em></h2><p>Lucas André construiu sua trajetória como personal trainer e corredor de maratonas, acumulando experiências e conquistas no esporte. Agora, a proposta da LUCAND representa um novo capítulo dessa jornada profissional.</p><p>Uma marca inspirada por quem vive o movimento de verdade — com disciplina, persistência e respeito pelo processo.</p><a class="text-link" href={site.instagram} target="_blank" rel="noopener noreferrer">Conheça o Lucas no Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><div class="founder-meta"><div><span class="micro">Fundador</span><b>Lucas André</b></div><div><span class="micro">Trajetória</span><b>Personal trainer · Maratonista</b></div></div></div></div></section>
+<section class="founder section editorial-founder" id="fundador">
+  <div class="wrap">
+    <div class="chapter-line reveal"><span class="eyebrow">03 / A história por trás do nome</span><span class="micro">ARQUIVO ESPORTIVO / 2022</span></div>
+    <div class="founder-grid editorial-grid">
+      <div class="founder-copy reveal">
+        <h2 class="display">Do primeiro<br>passo ao<em>próximo nível.</em></h2>
+        <p>Lucas André construiu sua trajetória como personal trainer e corredor de maratonas, acumulando experiências e conquistas no esporte. Agora, a proposta da LUCAND representa um novo capítulo dessa jornada profissional.</p>
+        <p>Uma marca inspirada por quem vive o movimento de verdade — com disciplina, persistência e respeito pelo processo.</p>
+        <div class="founder-meta"><div><span class="micro">Fundador</span><b>Lucas André</b></div><div><span class="micro">Trajetória</span><b>Personal trainer · Maratonista</b></div></div>
+        <a class="text-link" href={site.instagram} target="_blank" rel="noopener noreferrer">Conheça o Lucas no Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+      </div>
+      <figure class="record archive-card reveal">
+        <div class="record-top"><span class="record-label micro">Arquivo de treino</span><span class="micro">02 NOV 2022</span></div>
+        <Image src={training} alt="Registro de treino com relógio Garmin publicado em novembro de 2022" widths={[320,568]} sizes="(max-width: 700px) 90vw, 36vw" loading="lazy" />
+        <figcaption class="record-data"><div><span class="micro">Ritmo registrado</span><br><strong>2:58<small>/km</small></strong></div><div class="micro">4,51 km<br>Registro histórico</div></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
