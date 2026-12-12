@@ -1,7 +1,8 @@
 /* Athletic Editorial — FOCO. Photography, live typography and runner in independent layers. */
 .focus-hero {
   display:block; min-height:0; background:var(--ivy); isolation:isolate;
-  padding-block:clamp(18px,2.3vw,36px) 0;
+  --focus-top-padding:clamp(14px,2.2svh,36px);
+  padding-block:var(--focus-top-padding) 0;
 }
 .focus-backdrop { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
 .focus-background { display:block; width:100%; height:100%; object-fit:cover; object-position:center bottom; }
@@ -17,11 +18,11 @@
 .focus-masthead { border-bottom:1px solid var(--editorial-rule); padding-bottom:clamp(12px,1.3vw,20px); }
 .focus-hero .focus-masthead .eyebrow { margin:0; }
 .focus-stage {
-  position:relative; isolation:isolate; overflow:visible;
-  height:clamp(280px,39vw,560px); display:grid; align-items:center;
+  position:relative; isolation:isolate; overflow:hidden;
+  height:clamp(240px,39vw,560px);
 }
 .focus-word {
-  width:100%; height:auto; display:block; position:relative; z-index:0;
+  width:100%; height:100%; display:block; position:absolute; inset:0; z-index:0;
   overflow:visible; color:var(--ivory); pointer-events:none;
 }
 .focus-word text {
@@ -29,8 +30,8 @@
   fill:currentColor;
 }
 .focus-athlete {
-  position:absolute; z-index:1; top:0; bottom:0; right:15%;
-  width:58%; pointer-events:none; display:grid; place-items:center; min-width:0; min-height:0;
+  position:absolute; z-index:1; top:8px; bottom:8px; right:15%;
+  width:58%; pointer-events:none; display:block; min-width:0; min-height:0;
 }
 .runner-artwork {
   display:block; width:100%; height:100%; min-height:0;
@@ -65,8 +66,7 @@
 .focus-scroll svg { width:22px; height:22px; }
 .focus-scroll:hover { background:var(--sage); color:var(--ivy); }
 @media(min-width:1200px) {
-  .focus-stage { height:clamp(430px, min(41vw, 59svh), 610px); }
-  .focus-athlete { top:-8px; bottom:0; right:17%; width:55%; }
+  .focus-athlete { right:17%; width:55%; }
 }
 @media(max-width:1000px) {
   .focus-hero .focus-actions { flex-direction:column; align-items:stretch; }
@@ -91,6 +91,32 @@
 @media(max-width:360px) {
   .focus-hero .focus-actions .btn { width:100%; }
   .focus-footer { gap:5px; }
+}
+/* Fit the complete first screen, not just the visual stage.
+   The measured header height includes the optional preview strip.
+   Intrinsic minimum preserves the controls at large text zoom or tiny heights. */
+@media (min-width:701px) and (min-height:560px) {
+  .focus-wrap {
+    display:grid;
+    grid-template-rows:auto minmax(200px,1fr) auto auto;
+    height:min(1050px, calc(100svh - var(--focus-header-space, 118px) - var(--focus-top-padding)));
+    min-height:min-content;
+  }
+  .focus-stage { height:auto; min-height:0; }
+  .focus-word { max-height:100%; }
+}
+@media (min-width:701px) and (max-height:800px) {
+  .focus-hero { --focus-top-padding:14px; }
+  .focus-masthead { padding-bottom:10px; }
+  .focus-caption { padding-top:12px; gap:12px; }
+  .focus-hero h1 { font-size:clamp(30px, min(3.5vw,6svh), 49px); }
+  .focus-hero .focus-copy p { margin-top:5px; font-size:13px; line-height:1.45; }
+  .focus-hero .focus-actions .btn { min-height:44px; padding:10px 16px; }
+  .focus-footer { padding-block:6px 8px; }
+}
+@media (min-width:701px) and (max-height:559px) {
+  /* Extremely short windows: scrolling is better than hiding content. */
+  .focus-stage { height:clamp(200px,46svh,300px); }
 }
 .editorial-index { background:var(--sage); color:var(--ivy); border:0; }
 .editorial-index .index-item { border-color:var(--paper-rule); }

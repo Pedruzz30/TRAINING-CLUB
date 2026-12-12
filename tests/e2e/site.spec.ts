@@ -298,3 +298,51 @@ test('FOCO uses independent artwork and text layers, without video', async ({ pa
   }
   expect(mediaRequests).toEqual([]);
 });
+
+test('desktop FOCO fits the actual browser height and keeps both actions visible', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop viewport contract');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const sizes = [
+    [1024, 600], [1280, 600], [1366, 625], [1366, 768],
+    [1536, 730], [1920, 900], [1920, 1080], [2560, 1440],
+    [3440, 1440], [3840, 2160],
+  ];
+  await page.setViewportSize({ width: sizes[0][0], height: sizes[0][1] });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(() => page.evaluate(() => {
+      const hero = document.querySelector<HTMLElement>('.focus-hero')!;
+      const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const stage = bounds('.focus-stage');
+      const word = bounds('.focus-word');
+      const athlete = bounds('.focus-athlete');
+      const caption = bounds('.focus-caption');
+      return {
+        fits: hero.getBoundingClientRect().bottom <= window.innerHeight + 2,
+        actionsFit: ['.focus-actions .btn', '.focus-history', '.focus-scroll'].every(s => bounds(s).bottom <= window.innerHeight + 2),
+        stageFits: stage.height >= 199 && word.top >= stage.top - 1 && word.bottom <= stage.bottom + 1 && athlete.top >= stage.top - 1 && athlete.bottom <= stage.bottom + 1,
+        noOverlap: caption.top >= stage.bottom - 1,
+      };
+    }), { message: 'Hero at ' + width + 'x' + height }).toEqual({ fits: true, actionsFit: true, stageFits: true, noOverlap: true });
+  }
+  // Re-measure a changing announcement without navigation or reload.
+  await page.setViewportSize({ width: 1366, height: 700 });
+  await page.locator('.preview').evaluate((el: HTMLElement) => { el.style.paddingBlock = '20px'; });
+  await expect.poll(() => page.evaluate(() => document.querySelector('.focus-hero')!.getBoundingClientRect().bottom <= innerHeight + 2)).toBe(true);
+});
+
+test('short and narrow screens retain content rather than clipping the hero', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [[390, 650], [320, 520], [1024, 480]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const action = page.locator('.focus-actions .btn');
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport();
+    await expect(page.locator('#hero-title')).toBeVisible();
+    await expect(page.locator('.runner-artwork')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  }
+});

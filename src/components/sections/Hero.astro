@@ -35,3 +35,24 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
     </div>
   </div>
 </section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('.focus-hero');
+  if (hero) {
+    const header = document.querySelector<HTMLElement>('.nav');
+    const preview = document.querySelector<HTMLElement>('.preview');
+    const measure = () => {
+      const height = (header?.getBoundingClientRect().height ?? 0) +
+        (preview?.getBoundingClientRect().height ?? 0);
+      hero.style.setProperty('--focus-header-space', Math.ceil(height) + 'px');
+    };
+    measure();
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(measure);
+      if (header) observer.observe(header);
+      if (preview) observer.observe(preview);
+    } else {
+      window.addEventListener('resize', measure, { passive: true });
+    }
+  }
+</script>

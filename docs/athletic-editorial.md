@@ -16,3 +16,6 @@ Approved direction: preserve Athletic Heritage palette, logo and typefaces, but 
 - Fundo decorativo em cobertura total, com gradiente leve para legibilidade; atleta com transparência e sem recorte forçado. Prioridade de carregamento para a corredora.
 - Preservar os PNGs originais. O build gera WebP em larguras adequadas a cada tela; não exportar o mockup inteiro como imagem.
 - Conferir a palavra, recorte, contraste e composição em 320–2560 px e movimento reduzido; a revisão visual humana continua necessária.
+
+## Vertical viewport fit
+Desktop (701px+ width, 560px+ browser height): the hero grid allocates remaining small viewport height after the measured navigation and preview strip. ResizeObserver follows changes in header size; CSS alone provides a conservative 118px fallback. The artwork is contained in the flexible stage and the type preserves its aspect ratio. Compact spacing below 800px. The hero is capped at 1050px of content height on tall screens. At very short heights, mobile widths or increased text size, content can grow and scroll rather than being clipped. Test actual CSS viewport sizes, not just physical display resolutions.
