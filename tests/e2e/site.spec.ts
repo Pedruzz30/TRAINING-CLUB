@@ -324,7 +324,7 @@ test('desktop FOCO fits the actual browser height and keeps both actions visible
         noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
         fits: hero.getBoundingClientRect().bottom <= window.innerHeight + 2,
         actionsFit: ['.focus-actions .btn', '.focus-history', '.focus-scroll'].every(s => bounds(s).bottom <= window.innerHeight + 2),
-        stageFits: stage.height >= 179 && Math.abs(word.width - stage.width) <= 2 && word.top >= stage.top - 1 && word.bottom <= stage.bottom + 1 && athlete.top >= stage.top - 1 && athlete.bottom <= stage.bottom + 1,
+        stageFits: stage.height >= 179 && Math.abs(word.width - stage.width * .83) <= 2 && word.top >= stage.top - 1 && word.bottom <= stage.bottom + 1 && athlete.top >= stage.top - 1 && athlete.bottom <= stage.bottom + 1,
         noOverlap: caption.top >= stage.bottom - 1,
       };
     }), { message: 'Hero at ' + width + 'x' + height }).toEqual({ noOverflow: true, fits: true, actionsFit: true, stageFits: true, noOverlap: true });
@@ -410,7 +410,9 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
 
       return {
         glyphsFit: glyphCorners.every(p => inside(p.x, p.y)),
-        wordRemainsMonumental: glyphWidth / stage.width >= .8,
+        wordStartsOnLeft: Math.min(...glyphCorners.map(p => p.x)) - stage.left <= stage.width * .12,
+        // The desktop art direction intentionally reserves the right-hand side for the runner.
+        wordRemainsMonumental: innerWidth <= 700 ? glyphWidth / stage.width >= .8 : glyphWidth / stage.width >= .58 && glyphWidth / stage.width <= .82,
         runnerFits: inside(originX + left * scale, originY + top * scale) &&
           inside(originX + right * scale, originY + bottom * scale),
         runnerRemainsProminent: (bottom - top) * scale / stage.height >= .7,
@@ -419,6 +421,7 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
     });
     expect(composition, `${width}x${height}`).toEqual({
       glyphsFit: true,
+      wordStartsOnLeft: true,
       wordRemainsMonumental: true,
       runnerFits: true,
       runnerRemainsProminent: true,

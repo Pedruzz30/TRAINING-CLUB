@@ -1,4 +1,4 @@
-/* FOCO: independent backdrop, live type and photographic cutout. */
+/* FOCO 0.6: asymmetric athletic campaign, with native condensed type. */
 .focus-hero {
   --focus-top-padding: clamp(14px, 2svh, 30px);
   position: relative;
@@ -25,7 +25,10 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #151c1759, transparent 34%, #151c171a 56%, #151c17bf 84%, #151c17de);
+  background:
+    radial-gradient(ellipse at 72% 36%, #626d503b, transparent 49%),
+    linear-gradient(90deg, #151c1740, transparent 57%),
+    linear-gradient(180deg, #151c1759, transparent 34%, #151c1726 56%, #151c17cc 85%, #151c17eb);
 }
 
 .focus-wrap {
@@ -60,7 +63,7 @@
   position: absolute;
   inset: 0;
   z-index: 0;
-  width: 100%;
+  width: 83%;
   height: 100%;
   color: var(--ivory);
   pointer-events: none;
@@ -71,10 +74,38 @@
   fill: currentColor;
 }
 
+.focus-mark {
+  position: absolute;
+  z-index: 0;
+  inset: 7% 0 auto auto;
+  width: 29%;
+  height: 81%;
+  color: var(--sage);
+  opacity: .27;
+  pointer-events: none;
+}
+.focus-stage-note {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 8px;
+  color: var(--sage);
+  pointer-events: none;
+}
+.focus-stage-note::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 1px;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: currentColor;
+}
+
 .focus-athlete {
   position: absolute;
   z-index: 1;
-  inset: 4px 6% 5px 32%;
+  inset: 1px 1% 1px 39%;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -86,7 +117,7 @@
   max-width: 100%;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(4px 7px 10px #151c1733);
+  filter: drop-shadow(4px 7px 10px #151c1738);
 }
 
 .focus-caption {
@@ -98,9 +129,12 @@
   padding-top: clamp(10px, 1.6svh, 20px);
 }
 
+.focus-copy { min-width: 0; }
+.focus-accent { color: var(--sage); }
 .focus-copy h1 {
   font-size: clamp(2rem, min(4.1vw, 6.6svh), 3.5rem);
   line-height: .96;
+  letter-spacing: -.02em;
   overflow-wrap: anywhere;
 }
 
@@ -120,7 +154,8 @@
 
 .focus-actions .btn {
   min-height: 44px;
-  padding: 10px 16px;
+  padding: 12px 18px;
+  border-left: 3px solid var(--ivory);
 }
 
 .focus-history {
@@ -175,9 +210,29 @@
   .focus-actions .btn:active { transform: translateY(1px); }
 }
 
+@media (min-width: 1200px) {
+  .focus-caption { gap: 12px clamp(20px, 2vw, 36px); }
+  .focus-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(12px, 1.6vw, 24px);
+  }
+  .focus-copy h1 { font-size: clamp(2rem, min(3.1vw, 5.5svh), 3rem); }
+  .focus-copy p {
+    margin: 0;
+    border-left: 1px solid var(--editorial-rule);
+    padding-left: clamp(12px, 1.6vw, 24px);
+    max-width: 290px;
+  }
+}
+@media (max-width: 1000px) {
+  .focus-mark { opacity: .16; }
+  .focus-stage-note { display: none; }
+}
 @media (min-width: 701px) and (max-height: 800px) {
   .focus-hero { --focus-top-padding: 10px; }
-  .focus-copy h1 { font-size: clamp(2rem, 5.9svh, 3rem); }
+  .focus-copy h1 { font-size: clamp(2rem, min(3.5vw, 5.9svh), 3rem); }
 }
 
 @media (min-width: 1001px) and (max-height: 800px) {
@@ -192,11 +247,13 @@
   }
 
   .focus-word {
-    top: 12%;
+    top: 10%;
+    width: 100%;
     height: 58%;
   }
 
   .focus-athlete { inset-inline: 4% 0; }
+  .focus-mark { inset: 34% 0 auto auto; width: 53%; height: 55%; opacity: .17; }
   .focus-background { object-position: 59% 76%; }
   .focus-caption { grid-template-columns: minmax(0, 1fr); }
   .focus-actions .btn { gap: 16px; padding-inline: 13px; }

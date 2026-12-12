@@ -30,3 +30,7 @@ Approved direction: preserve Athletic Heritage palette, logo and typefaces, but 
 - O teste `hero-visual.spec.ts` captura a primeira tela e a Hero completa no build de produção, com fontes e imagens carregadas e movimento reduzido. As capturas não são goldens nem certificam qualidade estética automaticamente.
 - O GitHub Actions disponibiliza o artefato `hero-visual-review`, contendo imagens e um JSON com medidas do palco, tipografia, controles e recursos de imagem. Os bytes codificados são medidas dos recursos carregados, não uma medição de velocidade ou Core Web Vitals.
 - Revise visualmente todas as capturas antes de homologar a campanha. Preserve a aprovação humana nos monitores reais.
+
+## FOCO 0.6 — Art Direction
+
+A composição abandona o preenchimento horizontal exagerado. A palavra usa a largura natural dos glifos Barlow Condensed, sem scaleX ou textLength, com inclinação de 3 graus e alinhamento à esquerda. Em desktop o SVG ocupa 83% do palco; em mobile recupera 100%. A corredora desloca-se para a direita, mantendo o asset original e a altura disponível. O símbolo em contorno e a iluminação oliva localizada dão profundidade à campanha. O bloco inferior separa slogan, descrição e ações em desktop amplo. A grade vertical, a ordem de foco e as âncoras permanecem. Os testes geométricos passam a verificar a intenção assimétrica explicitamente, preservando as verificações de recorte, transparência, legibilidade e altura.
