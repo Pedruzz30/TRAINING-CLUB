@@ -13,7 +13,7 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
       <span class="micro">EDITORIAL / 2027</span>
     </div>
     <div class="focus-stage">
-      <svg class="focus-word" viewBox="0 0 1200 420" role="img" aria-label="FOCO">
+      <svg class="focus-word" viewBox="0 0 1200 420" preserveAspectRatio="none" role="img" aria-label="FOCO">
         <text x="0" y="369" transform="translate(60 0) skewX(-8)" textLength="1134" lengthAdjust="spacingAndGlyphs">FOCO</text>
       </svg>
       <div class="focus-athlete"><RunnerArtwork /></div>
@@ -47,7 +47,7 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
       hero.style.setProperty('--focus-header-space', Math.ceil(height) + 'px');
     };
     measure();
-    if ('ResizeObserver' in window) {
+    if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(measure);
       if (header) observer.observe(header);
       if (preview) observer.observe(preview);

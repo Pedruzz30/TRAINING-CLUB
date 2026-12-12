@@ -303,7 +303,7 @@ test('desktop FOCO fits the actual browser height and keeps both actions visible
   test.skip(info.project.name !== 'desktop', 'desktop viewport contract');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const sizes = [
-    [1024, 600], [1280, 600], [1366, 625], [1366, 768],
+    [701, 560], [1024, 600], [1280, 600], [1366, 625], [1366, 768],
     [1536, 730], [1920, 900], [1920, 1080], [2560, 1440],
     [3440, 1440], [3840, 2160],
   ];
@@ -322,7 +322,7 @@ test('desktop FOCO fits the actual browser height and keeps both actions visible
       return {
         fits: hero.getBoundingClientRect().bottom <= window.innerHeight + 2,
         actionsFit: ['.focus-actions .btn', '.focus-history', '.focus-scroll'].every(s => bounds(s).bottom <= window.innerHeight + 2),
-        stageFits: stage.height >= 199 && word.top >= stage.top - 1 && word.bottom <= stage.bottom + 1 && athlete.top >= stage.top - 1 && athlete.bottom <= stage.bottom + 1,
+        stageFits: stage.height >= 179 && Math.abs(word.width - stage.width) <= 2 && word.top >= stage.top - 1 && word.bottom <= stage.bottom + 1 && athlete.top >= stage.top - 1 && athlete.bottom <= stage.bottom + 1,
         noOverlap: caption.top >= stage.bottom - 1,
       };
     }), { message: 'Hero at ' + width + 'x' + height }).toEqual({ fits: true, actionsFit: true, stageFits: true, noOverlap: true });
