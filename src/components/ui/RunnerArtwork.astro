@@ -1,28 +1,8 @@
 ---
-/* Layout-only illustration. Replace this component's contents with the approved
-   transparent runner asset, preserving the .runner-artwork sizing contract. */
+import { Image } from 'astro:assets';
+import runner from '../../../assets/AtletaHero.png';
 ---
-<svg class="runner-artwork" data-artwork="placeholder" viewBox="0 0 720 560" aria-hidden="true" focusable="false">
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <!-- Rear limbs -->
-    <path d="M416 178 315 208 240 153" fill="none" stroke="#737864" stroke-width="29"/>
-    <path d="M240 153 210 128" fill="none" stroke="#737864" stroke-width="20"/>
-    <path d="M340 316 223 390 104 367" fill="none" stroke="#343b32" stroke-width="57"/>
-    <path d="M223 390 104 367" fill="none" stroke="#777b69" stroke-width="31"/>
-    <path d="m106 363-40-21-27 10 52 38 24-4Z" fill="#a3aa90"/>
-    <!-- Torso / shorts -->
-    <path d="M424 136Q463 140 482 167L440 247 388 315 319 289 354 223 382 158Z" fill="#343e34" stroke="#69735f" stroke-width="2"/>
-    <path d="M319 289 388 315 390 355 347 379 292 346Z" fill="#292b28" stroke="#626d50" stroke-width="2"/>
-    <!-- Neck / head -->
-    <path d="m438 147 28-39 32 21-31 43Z" fill="#8b8d78"/>
-    <path d="M462 70Q481 42 517 54Q544 61 545 92L539 109 550 119 536 126 532 143Q518 159 493 145L468 128Q448 109 462 70Z" fill="#91937d"/>
-    <path d="M455 94Q448 65 475 49Q502 34 530 51L546 73 538 93 514 79 481 89 472 110Z" fill="#292b28"/>
-    <!-- Forward leg / arm -->
-    <path d="M365 329 463 390 419 475" fill="none" stroke="#292b28" stroke-width="64"/>
-    <path d="M461 400 419 475" fill="none" stroke="#90927b" stroke-width="36"/>
-    <path d="m416 464-20 35 19 13 48 3 9-11-40-25Z" fill="#b6bda0"/>
-    <path d="M443 170 489 248 570 187" fill="none" stroke="#8b8d78" stroke-width="33"/>
-    <path d="m568 187 22-31 11-29 11 3-5 31-12 31-15 12Z" fill="#8b8d78"/>
-    <path d="M402 163Q432 139 455 165L470 185 447 210 416 184Z" fill="#3e493d"/>
-  </g>
-</svg>
+<Image src={runner} format="webp" quality={90} widths={[360,600,900,1199]}
+  sizes="(max-width: 700px) 90vw, (max-width: 1199px) 54vw, 680px"
+  class="runner-artwork" alt="Corredora em movimento de aceleração, em campanha conceitual da LUCAND"
+  loading="eager" fetchpriority="high" decoding="async" />

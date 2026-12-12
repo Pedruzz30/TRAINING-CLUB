@@ -53,7 +53,7 @@ export function initReveal(): void {
   media.add('(min-width: 1001px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
     if (!document.querySelector('.focus-athlete')) return;
     gsap.fromTo('.focus-athlete', { y: 0 }, {
-      y: 14, ease: 'none',
+      y: -8, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 },
     });
   });

@@ -258,7 +258,17 @@ test('FOCO uses independent artwork and text layers, without video', async ({ pa
     const word = page.getByRole('img', { name: 'FOCO', exact: true });
     await expect(word).toBeVisible();
     await expect(word.locator('text')).toHaveText('FOCO');
-    await expect(page.locator('.runner-artwork')).toHaveCount(1);
+    const runner = page.locator('img.runner-artwork');
+    const background = page.locator('img.focus-background');
+    await expect(runner).toHaveCount(1);
+    await expect(background).toHaveCount(1);
+    for (const asset of [runner, background]) {
+      await expect.poll(() => asset.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+      await expect(asset).toHaveAttribute('srcset', /\.webp/);
+    }
+    await expect(runner).toHaveAttribute('alt', /corredora/i);
+    await expect(background).toHaveAttribute('alt', '');
+    await expect(page.locator('[data-artwork="placeholder"]')).toHaveCount(0);
     const geometry = await page.evaluate(() => {
       const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
       const stage = bounds('.focus-stage');
@@ -273,6 +283,14 @@ test('FOCO uses independent artwork and text layers, without video', async ({ pa
       };
     });
     expect(geometry).toEqual({ textFits: true, overlaps: true, captionBelow: true, aboveText: true });
+    expect(await runner.evaluate((el: HTMLImageElement) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1;
+      canvas.height = 1;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(el, 0, 0, 1, 1, 0, 0, 1, 1);
+      return ctx.getImageData(0, 0, 1, 1).data[3];
+    })).toBeLessThan(10);
     await expect(page.locator('.focus-actions .btn')).toHaveAttribute('href', '#essencia');
     await expect(page.locator('.focus-history')).toHaveAttribute('href', '#fundador');
     await expect(page.locator('.training-panel')).toHaveCount(2);

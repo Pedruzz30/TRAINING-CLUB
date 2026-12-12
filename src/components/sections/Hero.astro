@@ -1,7 +1,12 @@
 ---
+import { Image } from 'astro:assets';
+import background from '../../../assets/FundoHero.png';
 import RunnerArtwork from '../ui/RunnerArtwork.astro';
 ---
 <section class="hero editorial-hero focus-hero" id="inicio" aria-labelledby="hero-title">
+  <div class="focus-backdrop" aria-hidden="true">
+    <Image src={background} format="webp" quality={86} widths={[640,960,1280,1774]} sizes="100vw" class="focus-background" alt="" loading="eager" decoding="async" />
+  </div>
   <div class="wrap focus-wrap">
     <div class="focus-masthead">
       <span class="eyebrow">01 / Athletic Heritage</span>
@@ -9,7 +14,7 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
     </div>
     <div class="focus-stage">
       <svg class="focus-word" viewBox="0 0 1200 420" role="img" aria-label="FOCO">
-        <text x="4" y="354" textLength="1192" lengthAdjust="spacingAndGlyphs">FOCO</text>
+        <text x="0" y="369" transform="translate(60 0) skewX(-8)" textLength="1134" lengthAdjust="spacingAndGlyphs">FOCO</text>
       </svg>
       <div class="focus-athlete"><RunnerArtwork /></div>
     </div>
@@ -24,7 +29,7 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
       </div>
     </div>
     <div class="focus-footer">
-      <span class="micro focus-art-label">ESTUDO DE COMPOSIÇÃO</span>
+      <span class="micro focus-art-label">CAMPANHA CONCEITUAL</span>
       <a class="focus-scroll" href="#essencia" aria-label="Role para explorar o clube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       <span class="micro">FIG. 01 / FOCO</span>
     </div>

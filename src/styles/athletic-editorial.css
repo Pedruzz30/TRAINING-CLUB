@@ -1,44 +1,55 @@
-/* Athletic Editorial — FOCO. Independent type and artwork layers. */
+/* Athletic Editorial — FOCO. Photography, live typography and runner in independent layers. */
 .focus-hero {
   display:block; min-height:0; background:var(--ivy); isolation:isolate;
-  padding-block:clamp(24px,3.1vw,48px) 0;
+  padding-block:clamp(18px,2.3vw,36px) 0;
 }
-.focus-wrap { position:relative; }
+.focus-backdrop { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.focus-background { display:block; width:100%; height:100%; object-fit:cover; object-position:center bottom; }
+.focus-backdrop::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,#151c1780 0%,#151c1710 30%,transparent 68%,#151c1745 100%);
+}
+.focus-wrap { position:relative; z-index:1; }
 .focus-masthead,.focus-footer {
   display:flex; align-items:center; justify-content:space-between;
   gap:10px 20px; color:var(--sage);
 }
-.focus-masthead { border-bottom:1px solid var(--editorial-rule); padding-bottom:clamp(12px,1.6vw,22px); }
+.focus-masthead { border-bottom:1px solid var(--editorial-rule); padding-bottom:clamp(12px,1.3vw,20px); }
 .focus-hero .focus-masthead .eyebrow { margin:0; }
 .focus-stage {
-  position:relative; isolation:isolate; overflow:hidden;
-  height:clamp(270px,37vw,530px); display:grid; align-items:center;
+  position:relative; isolation:isolate; overflow:visible;
+  height:clamp(280px,39vw,560px); display:grid; align-items:center;
 }
 .focus-word {
   width:100%; height:auto; display:block; position:relative; z-index:0;
   overflow:visible; color:var(--ivory); pointer-events:none;
 }
 .focus-word text {
-  font-family:var(--display); font-weight:900; font-size:460px;
+  font-family:var(--display); font-weight:900; font-size:475px;
   fill:currentColor;
 }
 .focus-athlete {
-  position:absolute; z-index:1; top:0; bottom:0; right:2%;
-  width:65%; pointer-events:none; display:grid; place-items:center;
+  position:absolute; z-index:1; top:0; bottom:0; right:15%;
+  width:58%; pointer-events:none; display:grid; place-items:center; min-width:0; min-height:0;
 }
-.runner-artwork { width:100%; height:100%; object-fit:contain; display:block; }
+.runner-artwork {
+  display:block; width:100%; height:100%; min-height:0;
+  object-fit:contain; object-position:center bottom;
+  filter:drop-shadow(8px 12px 14px #11170e35);
+}
 .focus-caption {
+  position:relative;
   border-top:1px solid var(--editorial-rule); padding-top:clamp(16px,2vw,26px);
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:20px;
 }
-.focus-copy { min-width:0; }
+.focus-copy { min-width:0; position:relative; z-index:2; }
 .focus-hero h1 {
-  font-size:clamp(34px,4.4vw,66px); line-height:1; letter-spacing:-.025em;
+  font-size:clamp(34px,4.1vw,62px); line-height:1; letter-spacing:-.025em;
   max-width:100%; overflow-wrap:normal;
 }
 .focus-hero .hero-line { margin:0; padding:0 0 .08em; }
-.focus-hero .focus-copy p { margin:8px 0 0; color:var(--sage); max-width:460px; font-size:clamp(13px,1.1vw,16px); line-height:1.6; }
-.focus-hero .focus-actions { margin:0; align-items:center; justify-content:flex-end; gap:10px 20px; }
+.focus-hero .focus-copy p { margin:8px 0 0; color:var(--ivory); max-width:460px; font-size:clamp(13px,1.1vw,16px); line-height:1.6; }
+.focus-hero .focus-actions { position:relative; z-index:2; margin:0; align-items:center; justify-content:flex-end; gap:10px 20px; }
 .focus-hero .focus-actions .btn { min-width:200px; }
 .focus-history { color:var(--sage); min-height:44px; align-items:center; padding:8px 0; }
 .focus-footer {
@@ -53,6 +64,10 @@
 }
 .focus-scroll svg { width:22px; height:22px; }
 .focus-scroll:hover { background:var(--sage); color:var(--ivy); }
+@media(min-width:1200px) {
+  .focus-stage { height:clamp(430px, min(41vw, 59svh), 610px); }
+  .focus-athlete { top:-8px; bottom:0; right:17%; width:55%; }
+}
 @media(max-width:1000px) {
   .focus-hero .focus-actions { flex-direction:column; align-items:stretch; }
   .focus-history { justify-content:center; }
@@ -61,8 +76,11 @@
   .focus-hero { padding-top:24px; }
   .focus-masthead { gap:8px; flex-wrap:wrap; }
   .focus-masthead .micro { font-size:9px; }
-  .focus-stage { height:clamp(240px,76vw,370px); }
-  .focus-athlete { width:95%; right:-5%; top:0; bottom:0; }
+  .focus-stage { height:clamp(270px,88vw,470px); }
+  .focus-athlete { width:95%; right:0; top:0; bottom:0; }
+  .focus-word { align-self:center; }
+  .focus-background { object-position:60% bottom; }
+  .focus-backdrop::after { background:linear-gradient(180deg,#151c1720 0%,transparent 50%,#151c17e0 100%); }
   .focus-caption { grid-template-columns:minmax(0,1fr); gap:18px; }
   .focus-hero h1 { font-size:clamp(32px,8.5vw,54px); }
   .focus-hero .focus-actions { flex-direction:row; align-items:center; justify-content:flex-start; }
@@ -73,7 +91,6 @@
 @media(max-width:360px) {
   .focus-hero .focus-actions .btn { width:100%; }
   .focus-footer { gap:5px; }
-  .focus-scroll { width:44px; height:44px; }
 }
 .editorial-index { background:var(--sage); color:var(--ivy); border:0; }
 .editorial-index .index-item { border-color:var(--paper-rule); }
