@@ -3,6 +3,6 @@ import { Image } from 'astro:assets';
 import runner from '../../../assets/AtletaHero.png';
 ---
 <Image src={runner} format="webp" quality={90} widths={[320,480,640,800,960,1199]}
-  sizes="(max-width: 700px) min(89vw, 385px), clamp(162px, calc((100svh - 235px) * 0.914), 690px)"
+  sizes="(max-width: 700px) min(89vw, 385px), max(162px, min(400px, 31vw, calc((100svh - 190px) * 0.914)))"
   class="runner-artwork" alt="Corredora em movimento de aceleração, em campanha conceitual da LUCAND"
   loading="eager" fetchpriority="high" decoding="async" />

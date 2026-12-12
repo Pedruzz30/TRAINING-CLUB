@@ -1,24 +1,39 @@
-/* FOCO 0.6: asymmetric athletic campaign, with native condensed type. */
+/* FOCO: asymmetric campaign with a shared photographic floor plane. */
 .focus-hero {
   --focus-top-padding: clamp(14px, 2svh, 30px);
+  --focus-wrap-width: calc(min(100vw, var(--max)) - 2 * var(--pad));
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
   padding-top: var(--focus-top-padding);
   background: var(--ivy);
 }
 
 .focus-backdrop {
+  --focus-floor-bleed: 52px;
+  --focus-photo-width: min(100vw, 2100px);
+  --focus-backdrop-fade: linear-gradient(
+    180deg, transparent, #000 15%, #000 calc(100% - var(--focus-floor-bleed)), transparent
+  );
   position: absolute;
-  inset: 0;
+  z-index: -1;
+  inset: calc(-60px - var(--focus-top-padding)) auto calc(-1 * var(--focus-floor-bleed)) 50%;
+  width: var(--focus-photo-width);
+  transform: translateX(-50%);
   overflow: hidden;
   pointer-events: none;
+  mask-image: var(--focus-backdrop-fade);
 }
 
 .focus-background {
+  position: absolute;
+  bottom: calc(var(--focus-floor-bleed) + var(--focus-ground-inset));
   width: 100%;
-  height: 100%;
+  height: max(100%, calc(var(--focus-photo-width) / 2));
   object-fit: cover;
-  object-position: center 82%;
+  object-position: center bottom;
+  /* The illuminated floor crosses the original at roughly 91% of its height. */
+  transform: translateY(9%);
 }
 
 .focus-backdrop::after {
@@ -28,18 +43,32 @@
   background:
     radial-gradient(ellipse at 72% 36%, #626d503b, transparent 49%),
     linear-gradient(90deg, #151c1740, transparent 57%),
-    linear-gradient(180deg, #151c1759, transparent 34%, #151c1726 56%, #151c17cc 85%, #151c17eb);
+    linear-gradient(180deg, #151c1759, transparent 34%, #151c1726 56%, #151c1740 calc(100% - var(--focus-floor-bleed) - 12px), var(--ivy) 100%);
 }
 
 .focus-wrap {
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(180px, 1fr) auto auto;
-  min-height: min(1000px, calc(100svh - var(--focus-header-space, 118px) - var(--focus-top-padding)));
+  min-height: min(
+    calc(100svh - var(--focus-header-space, 118px) - var(--focus-top-padding)),
+    calc(180px + var(--focus-wrap-width) * .36)
+  );
+}
+
+@media (min-width: 1800px) {
+  .focus-backdrop {
+    mask-image:
+      linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent),
+      var(--focus-backdrop-fade);
+    mask-composite: intersect;
+  }
 }
 
 .focus-masthead,
 .focus-footer {
+  position: relative;
+  z-index: 1;
   align-items: center;
   color: var(--sage);
 }
@@ -57,13 +86,22 @@
   position: relative;
   isolation: isolate;
   min-width: 0;
+  container-type: size;
+  --focus-word-width: 83cqw;
+  --focus-ground-inset: clamp(4px, 1.1cqh, 8px);
+  --focus-air-gap: clamp(3px, 1cqh, 6px);
+  /* Bound the cutout by the same available width and height as the 920:350 SVG. */
+  --focus-runner-height: min(
+    calc(100cqh - var(--focus-ground-inset) - var(--focus-air-gap) - 1px),
+    calc(var(--focus-word-width) * 350 / 920 * 1.08)
+  );
 }
 
 .focus-word {
   position: absolute;
   inset: 0;
   z-index: 0;
-  width: 83%;
+  width: var(--focus-word-width);
   height: 100%;
   color: var(--ivory);
   pointer-events: none;
@@ -105,22 +143,36 @@
 .focus-athlete {
   position: absolute;
   z-index: 1;
-  inset: 1px 1% 1px 39%;
-  display: flex;
-  justify-content: center;
+  bottom: calc(var(--focus-ground-inset) + var(--focus-air-gap));
+  left: 69%;
+  width: calc(var(--focus-runner-height) * 1199 / 1312);
+  height: var(--focus-runner-height);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
+.focus-floor-shadow {
+  position: absolute;
+  left: 29%;
+  bottom: calc(-1 * var(--focus-air-gap));
+  width: 56%;
+  height: clamp(12px, 5cqh, 24px);
+  transform: translate(-50%, 50%) rotate(-4deg);
+  background: radial-gradient(ellipse, #151c17b8, #151c1745 42%, transparent 72%);
+}
+
 .runner-artwork {
-  width: auto;
+  position: relative;
+  width: 100%;
   height: 100%;
-  max-width: 100%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(4px 7px 10px #151c1738);
 }
 
 .focus-caption {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -246,15 +298,22 @@
     grid-template-rows: auto clamp(250px, 92vw, 430px) auto auto;
   }
 
+  .focus-stage {
+    --focus-word-width: 100cqw;
+    --focus-runner-height: min(
+      calc(100cqh - var(--focus-ground-inset) - var(--focus-air-gap) - 1px),
+      calc(96cqw * 1312 / 1199)
+    );
+  }
+
   .focus-word {
     top: 10%;
-    width: 100%;
     height: 58%;
   }
 
-  .focus-athlete { inset-inline: 4% 0; }
+  .focus-athlete { left: 52%; }
   .focus-mark { inset: 34% 0 auto auto; width: 53%; height: 55%; opacity: .17; }
-  .focus-background { object-position: 59% 76%; }
+  .focus-background { object-position: 59% bottom; }
   .focus-caption { grid-template-columns: minmax(0, 1fr); }
   .focus-actions .btn { gap: 16px; padding-inline: 13px; }
   .focus-copy h1 { font-size: clamp(2rem, 9vw, 3.25rem); }

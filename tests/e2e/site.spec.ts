@@ -352,7 +352,10 @@ test('short and narrow screens retain content rather than clipping the hero', as
 test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const viewports = info.project.name === 'desktop'
-    ? [[1366, 625], [1920, 900], [3440, 1440]]
+    ? [
+      [1024, 600], [1280, 720], [1366, 625], [1366, 768], [1536, 730],
+      [1920, 900], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160], [768, 1024],
+    ]
     : [[320, 568], [390, 844], [430, 932]];
 
   for (const [width, height] of viewports) {
@@ -390,13 +393,19 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
       let top = canvas.height;
       let right = 0;
       let bottom = 0;
+      let soleLeft = 0;
+      let soleRight = 0;
       for (let y = 0; y < canvas.height; y++) {
         for (let x = 0; x < canvas.width; x++) {
           if (data[(y * canvas.width + x) * 4 + 3] <= 16) continue;
           left = Math.min(left, x);
           top = Math.min(top, y);
           right = Math.max(right, x + 1);
-          bottom = Math.max(bottom, y + 1);
+          if (y + 1 > bottom) {
+            bottom = y + 1;
+            soleLeft = x;
+          }
+          soleRight = x + 1;
         }
       }
 
@@ -408,7 +417,23 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
         x >= stage.left && x <= stage.right && y >= stage.top && y <= stage.bottom;
       const glyphWidth = Math.max(...glyphCorners.map(p => p.x)) - Math.min(...glyphCorners.map(p => p.x));
 
+      const background = document.querySelector<HTMLImageElement>('.focus-background')!;
+      const photo = background.getBoundingClientRect();
+      const shadow = document.querySelector('.focus-floor-shadow')!.getBoundingClientRect();
+      const floorY = photo.bottom - photo.height * .09;
+      const shoeGap = floorY - (originY + bottom * scale);
+      const shoeX = originX + (soleLeft + soleRight) * scale / 2;
+      const shadowOffset = shadow.left + shadow.width / 2 - shoeX;
+      const glyphHeight = Math.max(...glyphCorners.map(p => p.y)) - Math.min(...glyphCorners.map(p => p.y));
+
       return {
+        preservesSvgAspectRatio: Math.abs(matrix.a - matrix.d) < .001,
+        preservesRunnerAspectRatio: Math.abs(image.width / image.height - 1199 / 1312) < .001,
+        comparableDesktopScale: innerWidth <= 700 || ((bottom - top) * scale / glyphHeight >= 1 &&
+          (bottom - top) * scale / glyphHeight <= 1.27),
+        shadowOnPhotographicFloor: Math.abs(shadow.top + shadow.height / 2 - floorY) < 1 &&
+          floorY <= stage.bottom && shadowOffset >= 0 && shadowOffset <= image.width * .22,
+        lowestShoeAboveFloor: shoeGap >= 2 && shoeGap <= 11,
         glyphsFit: glyphCorners.every(p => inside(p.x, p.y)),
         wordStartsOnLeft: Math.min(...glyphCorners.map(p => p.x)) - stage.left <= stage.width * .12,
         // The desktop art direction intentionally reserves the right-hand side for the runner.
@@ -420,6 +445,11 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
       };
     });
     expect(composition, `${width}x${height}`).toEqual({
+      preservesSvgAspectRatio: true,
+      preservesRunnerAspectRatio: true,
+      comparableDesktopScale: true,
+      shadowOnPhotographicFloor: true,
+      lowestShoeAboveFloor: true,
       glyphsFit: true,
       wordStartsOnLeft: true,
       wordRemainsMonumental: true,

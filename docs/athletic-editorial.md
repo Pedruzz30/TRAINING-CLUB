@@ -34,3 +34,10 @@ Approved direction: preserve Athletic Heritage palette, logo and typefaces, but 
 ## FOCO 0.6 — Art Direction
 
 A composição abandona o preenchimento horizontal exagerado. A palavra usa a largura natural dos glifos Barlow Condensed, sem scaleX ou textLength, com inclinação de 3 graus e alinhamento à esquerda. Em desktop o SVG ocupa 83% do palco; em mobile recupera 100%. A corredora desloca-se para a direita, mantendo o asset original e a altura disponível. O símbolo em contorno e a iluminação oliva localizada dão profundidade à campanha. O bloco inferior separa slogan, descrição e ações em desktop amplo. A grade vertical, a ordem de foco e as âncoras permanecem. Os testes geométricos passam a verificar a intenção assimétrica explicitamente, preservando as verificações de recorte, transparência, legibilidade e altura.
+
+## FOCO 0.6.1 ? Piso e escala
+
+- O palco limita a altura da composi??o pela largura ?til da mesma grade da navbar. Em desktop, a altura da corredora tamb?m usa a escala que cabe no SVG de FOCO. O token global de largura e o enquadramento assim?trico do s?mbolo permanecem no lugar.
+- No PNG de 1199 ? 1312, com limiar alpha de 16/255, a sola inferior chega ? linha 1306. A faixa iluminada do fundo passa por aproximadamente 91% da altura do asset. A composi??o alinha essa faixa ? linha do piso e mant?m a sola alguns pixels acima dela.
+- A sombra el?ptica ? projetada no piso, junto ? posi??o da passada. A sombra suave da silhueta separa a corredora dos glifos. A pose est? em fase a?rea e n?o recebe sombra de contato. A entrada anima a opacidade da corredora e da proje??o em conjunto.
+- O gradiente atenua o piso atr?s da legenda. As capturas do build e as coordenadas de refer?ncia do piso integram o artefato `hero-visual-review`. O teste geom?trico mede os glifos e encontra a sola pelo alpha do WebP carregado.

@@ -4,22 +4,25 @@ import background from '../../../assets/FundoHero.png';
 import RunnerArtwork from '../ui/RunnerArtwork.astro';
 ---
 <section class="focus-hero" id="inicio" aria-labelledby="hero-title">
-  <div class="focus-backdrop" aria-hidden="true">
-    <Image src={background} format="webp" quality={86} widths={[640,960,1280,1774]} sizes="100vw" class="focus-background" alt="" loading="eager" decoding="async" />
-  </div>
   <div class="wrap focus-wrap">
     <div class="focus-masthead">
       <span class="eyebrow">01 / Athletic Heritage</span>
       <span class="micro">EDITORIAL / 2027</span>
     </div>
     <div class="focus-stage">
+      <div class="focus-backdrop" aria-hidden="true">
+        <Image src={background} format="webp" quality={86} widths={[640,960,1280,1774]} sizes="100vw" class="focus-background" alt="" loading="eager" decoding="async" />
+      </div>
       <svg class="focus-word" viewBox="0 0 920 350" preserveAspectRatio="xMinYMid meet" role="img" aria-label="FOCO">
         <text x="0" y="337" transform="translate(28 0) skewX(-3)">FOCO</text>
       </svg>
       <svg class="focus-mark" viewBox="0 0 100 84" aria-hidden="true" focusable="false">
         <path d="M39 10H54L18 74H3ZM60 10H75L39 74H24ZM75 10L99 74H82L67 30Z" fill="none" stroke="currentColor" stroke-width=".65" stroke-linejoin="round"/>
       </svg>
-      <div class="focus-athlete"><RunnerArtwork /></div>
+      <div class="focus-athlete">
+        <span class="focus-floor-shadow" aria-hidden="true"></span>
+        <RunnerArtwork />
+      </div>
       <span class="focus-stage-note micro" aria-hidden="true">01 / MOVIMENTO</span>
     </div>
     <div class="focus-caption">

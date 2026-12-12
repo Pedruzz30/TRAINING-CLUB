@@ -20,8 +20,8 @@ export function initReveal(): void {
         .fromTo('.focus-word', { clipPath: 'inset(16% 0 16% 0)', opacity: .65 },
           { clipPath: 'inset(0%)', opacity: 1, duration: .62, clearProps: 'clipPath,opacity' }, .08)
         .fromTo('.focus-mark', { opacity: 0 }, { opacity: .27, duration: .65, clearProps: 'opacity' }, .12)
-        .fromTo('.runner-artwork', { x: -10, opacity: .6 },
-          { x: 0, opacity: 1, duration: .58, clearProps: 'transform,opacity' }, .18)
+        .fromTo('.focus-athlete', { opacity: .6 },
+          { opacity: 1, duration: .58, clearProps: 'opacity' }, .18)
         .fromTo('.hero-line', { y: 8, opacity: .72 },
           { y: 0, opacity: 1, duration: .42, clearProps: 'transform,opacity' }, .32)
         .fromTo('.focus-copy p, .focus-actions', { opacity: .76 },

@@ -5,7 +5,10 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
   test.setTimeout(90_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const sizes = info.project.name === 'desktop'
-    ? [[1024, 600], [1366, 625], [1440, 900], [1920, 900], [1920, 1080], [2560, 1440], [3440, 1440], [768, 1024]]
+    ? [
+      [1024, 600], [1280, 720], [1366, 625], [1366, 768], [1440, 900], [1536, 730],
+      [1920, 900], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160], [768, 1024],
+    ]
     : [[320, 568], [390, 844], [430, 932]];
   const metrics = [];
   const errors: string[] = [];
@@ -36,7 +39,14 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
           rendered: rect('.focus-hero img.' + img.classList[0]),
         };
       });
+      const backdrop = rect('.focus-background');
+      const shadow = rect('.focus-floor-shadow');
       return {
+        floor: {
+          photoY: backdrop.bottom - backdrop.height * .09,
+          shadowY: shadow.y + shadow.height / 2,
+          runnerBoxBottom: rect('.runner-artwork').bottom,
+        },
         viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
         hero: rect('.focus-hero'), stage: rect('.focus-stage'),
         word: rect('.focus-word'), athlete: rect('.runner-artwork'),
