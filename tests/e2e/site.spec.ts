@@ -303,8 +303,9 @@ test('desktop FOCO fits the actual browser height and keeps both actions visible
   test.skip(info.project.name !== 'desktop', 'desktop viewport contract');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const sizes = [
-    [701, 560], [1024, 600], [1280, 600], [1366, 625], [1366, 768],
-    [1536, 730], [1920, 900], [1920, 1080], [2560, 1440],
+    [701, 560], [1024, 600], [1280, 600], [1280, 720], [1366, 625], [1366, 768],
+    [1440, 720], [1536, 730], [1440, 900], [1600, 900], [1920, 900], [1920, 1080],
+    [768, 1024], [820, 1180], [1024, 768], [2560, 1080], [2560, 1440],
     [3440, 1440], [3840, 2160],
   ];
   await page.setViewportSize({ width: sizes[0][0], height: sizes[0][1] });
@@ -320,12 +321,13 @@ test('desktop FOCO fits the actual browser height and keeps both actions visible
       const athlete = bounds('.focus-athlete');
       const caption = bounds('.focus-caption');
       return {
+        noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
         fits: hero.getBoundingClientRect().bottom <= window.innerHeight + 2,
         actionsFit: ['.focus-actions .btn', '.focus-history', '.focus-scroll'].every(s => bounds(s).bottom <= window.innerHeight + 2),
         stageFits: stage.height >= 179 && Math.abs(word.width - stage.width) <= 2 && word.top >= stage.top - 1 && word.bottom <= stage.bottom + 1 && athlete.top >= stage.top - 1 && athlete.bottom <= stage.bottom + 1,
         noOverlap: caption.top >= stage.bottom - 1,
       };
-    }), { message: 'Hero at ' + width + 'x' + height }).toEqual({ fits: true, actionsFit: true, stageFits: true, noOverlap: true });
+    }), { message: 'Hero at ' + width + 'x' + height }).toEqual({ noOverflow: true, fits: true, actionsFit: true, stageFits: true, noOverlap: true });
   }
   // Re-measure a changing announcement without navigation or reload.
   await page.setViewportSize({ width: 1366, height: 700 });
@@ -335,7 +337,7 @@ test('desktop FOCO fits the actual browser height and keeps both actions visible
 
 test('short and narrow screens retain content rather than clipping the hero', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [width, height] of [[390, 650], [320, 520], [1024, 480]]) {
+  for (const [width, height] of [[390, 650], [320, 520], [1024, 480], [320, 568], [360, 640], [390, 844], [412, 915], [430, 932]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     const action = page.locator('.focus-actions .btn');
@@ -344,5 +346,114 @@ test('short and narrow screens retain content rather than clipping the hero', as
     await expect(page.locator('#hero-title')).toBeVisible();
     await expect(page.locator('.runner-artwork')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  }
+});
+
+test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const viewports = info.project.name === 'desktop'
+    ? [[1366, 625], [1920, 900], [3440, 1440]]
+    : [[320, 568], [390, 844], [430, 932]];
+
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const composition = await page.evaluate(async () => {
+      const stage = document.querySelector('.focus-stage')!.getBoundingClientRect();
+      const text = document.querySelector<SVGTextElement>('.focus-word text')!;
+      const matrix = text.getScreenCTM()!;
+      const runner = document.querySelector<HTMLImageElement>('.runner-artwork')!;
+      await runner.decode();
+
+      const canvas = document.createElement('canvas');
+      canvas.width = runner.naturalWidth;
+      canvas.height = runner.naturalHeight;
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
+      const font = getComputedStyle(text);
+      context.font = `${font.fontWeight} ${font.fontSize} ${font.fontFamily}`;
+      const glyphCorners = [...text.textContent!].flatMap((glyph, index) => {
+        const baseline = text.getStartPositionOfChar(index);
+        const ink = context.measureText(glyph);
+        return [
+          baseline.x - ink.actualBoundingBoxLeft,
+          baseline.x + ink.actualBoundingBoxRight,
+        ].flatMap(x => [
+          baseline.y - ink.actualBoundingBoxAscent,
+          baseline.y + ink.actualBoundingBoxDescent,
+        ].map(y => new DOMPoint(x, y).matrixTransform(matrix)));
+      });
+
+      context.drawImage(runner, 0, 0);
+      const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+      let left = canvas.width;
+      let top = canvas.height;
+      let right = 0;
+      let bottom = 0;
+      for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+          if (data[(y * canvas.width + x) * 4 + 3] <= 16) continue;
+          left = Math.min(left, x);
+          top = Math.min(top, y);
+          right = Math.max(right, x + 1);
+          bottom = Math.max(bottom, y + 1);
+        }
+      }
+
+      const image = runner.getBoundingClientRect();
+      const scale = Math.min(image.width / canvas.width, image.height / canvas.height);
+      const originX = image.left + (image.width - canvas.width * scale) / 2;
+      const originY = image.bottom - canvas.height * scale;
+      const inside = (x: number, y: number) =>
+        x >= stage.left && x <= stage.right && y >= stage.top && y <= stage.bottom;
+      const glyphWidth = Math.max(...glyphCorners.map(p => p.x)) - Math.min(...glyphCorners.map(p => p.x));
+
+      return {
+        glyphsFit: glyphCorners.every(p => inside(p.x, p.y)),
+        wordRemainsMonumental: glyphWidth / stage.width >= .8,
+        runnerFits: inside(originX + left * scale, originY + top * scale) &&
+          inside(originX + right * scale, originY + bottom * scale),
+        runnerRemainsProminent: (bottom - top) * scale / stage.height >= .7,
+        hasTransparentEdges: left > 0 && right < canvas.width,
+      };
+    });
+    expect(composition, `${width}x${height}`).toEqual({
+      glyphsFit: true,
+      wordRemainsMonumental: true,
+      runnerFits: true,
+      runnerRemainsProminent: true,
+      hasTransparentEdges: true,
+    });
+  }
+});
+
+test('hero controls work with keyboard and enlarged text without JavaScript', async ({ browser, baseURL }, info) => {
+  test.skip(info.project.name !== 'desktop', 'keyboard and text enlargement contract');
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 800, height: 620 } });
+  try {
+    await page.route('/', async route => {
+      const response = await route.fetch();
+      const html = await response.text();
+      await route.fulfill({
+        response,
+        body: html.replace('</head>', '<style>html { font-size: 200% } .focus-copy p { font-size: 1.5rem }</style></head>'),
+      });
+    });
+    await page.goto('/');
+    const primary = page.getByRole('link', { name: 'Conheça o clube' });
+    await primary.focus();
+    await expect(primary).toHaveCSS('outline-style', 'solid');
+    await expect(primary).toBeInViewport();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Nossa história' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    const scroll = page.getByRole('link', { name: 'Role para explorar o clube' });
+    await expect(scroll).toBeFocused();
+    await expect(scroll).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#essencia$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(800);
+  } finally {
+    await page.close();
   }
 });

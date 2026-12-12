@@ -1,124 +1,214 @@
-/* Athletic Editorial — FOCO. Photography, live typography and runner in independent layers. */
+/* FOCO: independent backdrop, live type and photographic cutout. */
 .focus-hero {
-  display:block; min-height:0; background:var(--ivy); isolation:isolate;
-  --focus-top-padding:clamp(14px,2.2svh,36px);
-  padding-block:var(--focus-top-padding) 0;
+  --focus-top-padding: clamp(14px, 2svh, 30px);
+  position: relative;
+  isolation: isolate;
+  padding-top: var(--focus-top-padding);
+  background: var(--ivy);
 }
-.focus-backdrop { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
-.focus-background { display:block; width:100%; height:100%; object-fit:cover; object-position:center bottom; }
+
+.focus-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.focus-background {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 82%;
+}
+
 .focus-backdrop::after {
-  content:""; position:absolute; inset:0;
-  background:linear-gradient(180deg,#151c1780 0%,#151c1710 30%,transparent 68%,#151c1745 100%);
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #151c1759, transparent 34%, #151c171a 56%, #151c17bf 84%, #151c17de);
 }
-.focus-wrap { position:relative; z-index:1; }
-.focus-masthead,.focus-footer {
-  display:flex; align-items:center; justify-content:space-between;
-  gap:10px 20px; color:var(--sage);
+
+.focus-wrap {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(180px, 1fr) auto auto;
+  min-height: min(1000px, calc(100svh - var(--focus-header-space, 118px) - var(--focus-top-padding)));
 }
-.focus-masthead { border-bottom:1px solid var(--editorial-rule); padding-bottom:clamp(12px,1.3vw,20px); }
-.focus-hero .focus-masthead .eyebrow { margin:0; }
-.focus-stage {
-  position:relative; isolation:isolate; overflow:hidden;
-  height:clamp(240px,39vw,560px);
-}
-.focus-word {
-  width:100%; height:100%; display:block; position:absolute; inset:0; z-index:0;
-  overflow:visible; color:var(--ivory); pointer-events:none;
-}
-.focus-word text {
-  font-family:var(--display); font-weight:900; font-size:475px;
-  fill:currentColor;
-}
-.focus-athlete {
-  position:absolute; z-index:1; top:8px; bottom:8px; right:15%;
-  width:58%; pointer-events:none; display:block; min-width:0; min-height:0;
-}
-.runner-artwork {
-  display:block; width:100%; height:100%; min-height:0;
-  object-fit:contain; object-position:center bottom;
-  filter:drop-shadow(8px 12px 14px #11170e35);
-}
-.focus-caption {
-  position:relative;
-  border-top:1px solid var(--editorial-rule); padding-top:clamp(16px,2vw,26px);
-  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:20px;
-}
-.focus-copy { min-width:0; position:relative; z-index:2; }
-.focus-hero h1 {
-  font-size:clamp(34px,4.1vw,62px); line-height:1; letter-spacing:-.025em;
-  max-width:100%; overflow-wrap:normal;
-}
-.focus-hero .hero-line { margin:0; padding:0 0 .08em; }
-.focus-hero .focus-copy p { margin:8px 0 0; color:var(--ivory); max-width:460px; font-size:clamp(13px,1.1vw,16px); line-height:1.6; }
-.focus-hero .focus-actions { position:relative; z-index:2; margin:0; align-items:center; justify-content:flex-end; gap:10px 20px; }
-.focus-hero .focus-actions .btn { min-width:200px; }
-.focus-history { color:var(--sage); min-height:44px; align-items:center; padding:8px 0; }
+
+.focus-masthead,
 .focus-footer {
-  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  padding-block:12px 18px; gap:8px;
+  align-items: center;
+  color: var(--sage);
 }
-.focus-footer > span:last-child { text-align:right; }
+
+.focus-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  border-bottom: 1px solid var(--editorial-rule);
+  padding-bottom: clamp(8px, 1.2svh, 16px);
+}
+
+.focus-stage {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.focus-word {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--ivory);
+  pointer-events: none;
+}
+
+.focus-word text {
+  font: 900 440px var(--display);
+  fill: currentColor;
+}
+
+.focus-athlete {
+  position: absolute;
+  z-index: 1;
+  inset: 4px 6% 5px 32%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.runner-artwork {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(4px 7px 10px #151c1733);
+}
+
+.focus-caption {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 24px;
+  border-top: 1px solid var(--editorial-rule);
+  padding-top: clamp(10px, 1.6svh, 20px);
+}
+
+.focus-copy h1 {
+  font-size: clamp(2rem, min(4.1vw, 6.6svh), 3.5rem);
+  line-height: .96;
+  overflow-wrap: anywhere;
+}
+
+.focus-copy p {
+  margin: .45em 0 0;
+  color: var(--ivory);
+  font-size: clamp(.8125rem, 1.1vw, .9375rem);
+  line-height: 1.5;
+}
+
+.focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px clamp(12px, 1.8vw, 26px);
+}
+
+.focus-actions .btn {
+  min-height: 44px;
+  padding: 10px 16px;
+}
+
+.focus-history {
+  min-height: 44px;
+  align-items: center;
+  padding-block: 8px;
+  color: var(--sage);
+  border-color: var(--editorial-rule);
+  transition: color var(--duration-fast), border-color var(--duration-fast);
+}
+
+.focus-history:hover {
+  color: var(--ivory);
+  border-color: currentColor;
+  opacity: 1;
+}
+
+.focus-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 4px clamp(6px, 1.2svh, 14px);
+}
+
+.focus-footer > span:last-child { text-align: right; }
+
 .focus-scroll {
-  width:44px; height:44px; display:grid; place-items:center;
-  border:1px solid var(--editorial-rule); border-radius:50%; color:var(--ivory);
-  transition:background var(--duration-fast),color var(--duration-fast);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--ivory);
 }
-.focus-scroll svg { width:22px; height:22px; }
-.focus-scroll:hover { background:var(--sage); color:var(--ivy); }
-@media(min-width:1200px) {
-  .focus-athlete { right:17%; width:55%; }
+
+.focus-scroll svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--sage) 65%, transparent);
+  border-radius: 50%;
+  transition: background var(--duration-fast), color var(--duration-fast), transform var(--duration-fast);
 }
-@media(max-width:1000px) {
-  .focus-hero .focus-actions { flex-direction:column; align-items:stretch; }
-  .focus-history { justify-content:center; }
+
+.focus-scroll:hover svg,
+.focus-scroll:focus-visible svg {
+  background: var(--sage);
+  color: var(--ivy);
 }
-@media(max-width:700px) {
-  .focus-hero { padding-top:24px; }
-  .focus-masthead { gap:8px; flex-wrap:wrap; }
-  .focus-masthead .micro { font-size:9px; }
-  .focus-stage { height:clamp(270px,88vw,470px); }
-  .focus-athlete { width:95%; right:0; top:0; bottom:0; }
-  .focus-word { align-self:center; }
-  .focus-background { object-position:60% bottom; }
-  .focus-backdrop::after { background:linear-gradient(180deg,#151c1720 0%,transparent 50%,#151c17e0 100%); }
-  .focus-caption { grid-template-columns:minmax(0,1fr); gap:18px; }
-  .focus-hero h1 { font-size:clamp(32px,8.5vw,54px); }
-  .focus-hero .focus-actions { flex-direction:row; align-items:center; justify-content:flex-start; }
-  .focus-hero .focus-actions .btn { min-width:0; }
-  .focus-copy-break { display:none; }
-  .focus-footer .micro { font-size:8px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .focus-scroll:hover svg { transform: translateY(2px); }
+  .focus-actions .btn:active { transform: translateY(1px); }
 }
-@media(max-width:360px) {
-  .focus-hero .focus-actions .btn { width:100%; }
-  .focus-footer { gap:5px; }
+
+@media (min-width: 701px) and (max-height: 800px) {
+  .focus-hero { --focus-top-padding: 10px; }
+  .focus-copy h1 { font-size: clamp(2rem, 5.9svh, 3rem); }
 }
-/* Vertical viewport: keep the artwork flexible and the content in normal flow. */
-.hero.focus-hero { min-height:0; display:block; }
-.focus-stage { overflow:hidden; min-width:0; }
-.focus-word { inset:0; width:100%; height:100%; max-height:min(100%,38vw,480px); margin:auto; }
-.focus-athlete { top:8px; bottom:8px; }
-.runner-artwork { max-width:100%; max-height:100%; }
-@media (min-width:701px) and (min-height:560px) {
+
+@media (min-width: 1001px) and (max-height: 800px) {
+  .focus-copy-break { display: none; }
+}
+
+@media (max-width: 700px) {
+  .focus-hero { --focus-top-padding: 20px; }
   .focus-wrap {
-    display:grid;
-    grid-template-rows:auto minmax(180px,1fr) auto auto;
-    height:min(960px, calc(100svh - var(--focus-header-space, 118px) - var(--focus-top-padding)));
-    min-height:min-content;
+    min-height: 0;
+    grid-template-rows: auto clamp(250px, 92vw, 430px) auto auto;
   }
-  .focus-stage { height:auto; min-height:0; }
+
+  .focus-word {
+    top: 12%;
+    height: 58%;
+  }
+
+  .focus-athlete { inset-inline: 4% 0; }
+  .focus-background { object-position: 59% 76%; }
+  .focus-caption { grid-template-columns: minmax(0, 1fr); }
+  .focus-actions .btn { gap: 16px; padding-inline: 13px; }
+  .focus-copy h1 { font-size: clamp(2rem, 9vw, 3.25rem); }
+  .focus-copy-break { display: none; }
+  .focus-footer .micro { font-size: 9px; }
 }
-@media (min-width:701px) and (max-height:800px) {
-  .focus-hero { --focus-top-padding:12px; }
-  .focus-masthead { padding-bottom:8px; }
-  .focus-caption { padding-top:10px; gap:12px; }
-  .focus-hero h1 { font-size:clamp(30px, min(3.5vw,6svh), 49px); }
-  .focus-hero .focus-copy p { margin-top:5px; font-size:13px; line-height:1.45; }
-  .focus-hero .focus-actions .btn { min-height:44px; padding:10px 16px; }
-  .focus-footer { padding-block:4px 6px; }
+
+@media (max-width: 360px) {
+  .focus-actions .btn { width: 100%; }
 }
-@media (min-width:701px) and (max-height:559px) {
-  .focus-stage { height:clamp(180px,46svh,300px); }
-}
+
 .editorial-index { background:var(--sage); color:var(--ivy); border:0; }
 .editorial-index .index-item { border-color:var(--paper-rule); }
 .editorial-index .index-item b { color:var(--forest); }

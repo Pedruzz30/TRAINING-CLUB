@@ -9,18 +9,22 @@ export function initReveal(): void {
   const media = gsap.matchMedia();
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
-    const hero = document.querySelector<HTMLElement>('.hero');
+    const hero = document.querySelector<HTMLElement>('.focus-hero');
     const animations = new Map<HTMLElement, gsap.core.Tween>();
+    let intro: gsap.core.Timeline | undefined;
     // Do not replay the opening on deep links or restored scroll positions.
     if (hero && !location.hash && scrollY < 80) {
-      const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      intro.fromTo('.nav .mark path', { opacity: .45 }, { opacity: 1, duration: .6 }, 0)
-        .fromTo('.hero-line', { y: 18, clipPath: 'inset(0 0 100% 0)' },
-          { y: 0, clipPath: 'inset(0 0 0% 0)', duration: .72, stagger: .13, clearProps: 'transform,clipPath' }, 0)
-        .fromTo('.focus-word', { clipPath: 'inset(100% 0 0 0)', y: 12 }, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: .85, clearProps: 'clipPath,transform' }, 0)
-        .fromTo('.runner-artwork', { x: -18, opacity: .15 }, { x: 0, opacity: 1, duration: .8, clearProps: 'transform,opacity' }, .2)
-        .fromTo('.hero .eyebrow, .hero p, .hero-actions', { y: 10, opacity: .7 },
-          { y: 0, opacity: 1, duration: .5, stagger: .08, clearProps: 'transform,opacity' }, .28);
+      intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      intro.fromTo('.focus-masthead > span', { y: 5, opacity: .7 },
+        { y: 0, opacity: 1, duration: .32, stagger: .04, clearProps: 'transform,opacity' }, 0)
+        .fromTo('.focus-word', { clipPath: 'inset(16% 0 16% 0)', opacity: .65 },
+          { clipPath: 'inset(0%)', opacity: 1, duration: .62, clearProps: 'clipPath,opacity' }, .08)
+        .fromTo('.runner-artwork', { x: -10, opacity: .6 },
+          { x: 0, opacity: 1, duration: .58, clearProps: 'transform,opacity' }, .18)
+        .fromTo('.hero-line', { y: 8, opacity: .72 },
+          { y: 0, opacity: 1, duration: .42, clearProps: 'transform,opacity' }, .32)
+        .fromTo('.focus-copy p, .focus-actions', { opacity: .76 },
+          { opacity: 1, duration: .36, stagger: .05, clearProps: 'opacity' }, .4);
     }
     for (const target of document.querySelectorAll<HTMLElement>('.reveal')) {
       // Never hide content completely; keep keyboard and anchor navigation usable.
@@ -33,6 +37,7 @@ export function initReveal(): void {
 
     function revealOnFocus(event: FocusEvent) {
       if (!(event.target instanceof Element)) return;
+      if (hero?.contains(event.target)) intro?.progress(1);
       for (const [element, tween] of animations) {
         if (element.contains(event.target)) tween.progress(1);
       }
@@ -47,15 +52,6 @@ export function initReveal(): void {
       document.removeEventListener('focusin', revealOnFocus);
       animations.clear();
     };
-  });
-
-  // Keep heavier continuous motion on larger fine-pointer screens.
-  media.add('(min-width: 1001px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-    if (!document.querySelector('.focus-athlete')) return;
-    gsap.fromTo('.focus-athlete', { y: 0 }, {
-      y: -8, ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 },
-    });
   });
 
   // Browsers restore the page from bfcache; keep the context in that case.

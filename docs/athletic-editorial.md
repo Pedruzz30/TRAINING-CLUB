@@ -17,7 +17,9 @@ Approved direction: preserve Athletic Heritage palette, logo and typefaces, but 
 - Preservar os PNGs originais. O build gera WebP em larguras adequadas a cada tela; não exportar o mockup inteiro como imagem.
 - Conferir a palavra, recorte, contraste e composição em 320–2560 px e movimento reduzido; a revisão visual humana continua necessária.
 
-## Vertical viewport fit
-Desktop (701px+ width, 560px+ browser height): the hero grid allocates remaining small viewport height after the measured navigation and preview strip. ResizeObserver follows changes in header size; CSS alone provides a conservative 118px fallback. The artwork is contained in the flexible stage and the live type fills the available width with bounded height, independently of the undistorted runner. Compact spacing below 800px. The hero is capped at 960px of content height on tall screens. At very short heights, mobile widths or increased text size, content can grow and scroll rather than being clipped. Test actual CSS viewport sizes, not just physical display resolutions.
+## FOCO 0.5.1
 
-The ResizeObserver feature check uses `typeof ResizeObserver === 'function'` to avoid the DOM TypeScript narrowing error in the previous revision. A simplified Chromium layout reproduction passed 11 desktop viewport sizes; this is not a substitute for the full Astro quality suite or review on physical displays.
+- O SVG mant?m a propor??o do viewBox. A inclina??o e o ajuste horizontal s?o fixos, com os glifos em Barlow Condensed e o nome acess?vel FOCO. Em telas baixas, a altura dispon?vel tamb?m limita a largura da palavra.
+- A corredora usa a altura do palco e preserva a propor??o original. No mobile, a palavra sobe e os controles passam a quebrar conforme o espa?o dispon?vel. O fundo mant?m a textura com um gradiente localizado na legenda.
+- A grade reserva a altura intr?nseca da legenda e dos controles. O espa?o restante usa a viewport pequena e a altura medida da navbar e da faixa de pr?via. O ResizeObserver observa a caixa de borda, incluindo altera??es de padding. Sem medi??o, o CSS usa uma reserva de 118 px. Em telas muito baixas ou com texto ampliado, a se??o cresce com o conte?do.
+- O build mant?m WebP responsivo com transpar?ncia. A sele??o da variante da corredora considera a altura da viewport em desktop e a largura dispon?vel em mobile. A anima??o de entrada termina ao focar um controle e ? revertida ao ativar movimento reduzido.

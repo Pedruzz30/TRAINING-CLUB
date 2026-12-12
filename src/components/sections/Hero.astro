@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import background from '../../../assets/FundoHero.png';
 import RunnerArtwork from '../ui/RunnerArtwork.astro';
 ---
-<section class="hero editorial-hero focus-hero" id="inicio" aria-labelledby="hero-title">
+<section class="focus-hero" id="inicio" aria-labelledby="hero-title">
   <div class="focus-backdrop" aria-hidden="true">
     <Image src={background} format="webp" quality={86} widths={[640,960,1280,1774]} sizes="100vw" class="focus-background" alt="" loading="eager" decoding="async" />
   </div>
@@ -13,8 +13,8 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
       <span class="micro">EDITORIAL / 2027</span>
     </div>
     <div class="focus-stage">
-      <svg class="focus-word" viewBox="0 0 1200 420" preserveAspectRatio="none" role="img" aria-label="FOCO">
-        <text x="0" y="369" transform="translate(60 0) skewX(-8)" textLength="1134" lengthAdjust="spacingAndGlyphs">FOCO</text>
+      <svg class="focus-word" viewBox="0 0 1160 350" role="img" aria-label="FOCO">
+        <text x="0" y="337" transform="translate(83 0) skewX(-7) scale(1.28 1)">FOCO</text>
       </svg>
       <div class="focus-athlete"><RunnerArtwork /></div>
     </div>
@@ -23,7 +23,7 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
         <h1 class="display" id="hero-title"><span class="hero-line">A EVOLUÇÃO É SUA.</span></h1>
         <p>Não importa onde você começa.<br class="focus-copy-break" /> Importa o que você constrói todos os dias.</p>
       </div>
-      <div class="hero-actions focus-actions">
+      <div class="focus-actions">
         <a class="btn" href="#essencia">Conheça o clube <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         <a class="text-link focus-history" href="#fundador">Nossa história <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
       </div>
@@ -49,8 +49,8 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
     measure();
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(measure);
-      if (header) observer.observe(header);
-      if (preview) observer.observe(preview);
+      if (header) observer.observe(header, { box: 'border-box' });
+      if (preview) observer.observe(preview, { box: 'border-box' });
     } else {
       window.addEventListener('resize', measure, { passive: true });
     }
