@@ -17,6 +17,8 @@ export function initReveal(): void {
       intro.fromTo('.nav .mark path', { opacity: .45 }, { opacity: 1, duration: .6 }, 0)
         .fromTo('.hero-line', { y: 18, clipPath: 'inset(0 0 100% 0)' },
           { y: 0, clipPath: 'inset(0 0 0% 0)', duration: .72, stagger: .13, clearProps: 'transform,clipPath' }, 0)
+        .fromTo('.opening-image-frame', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .85, clearProps: 'clipPath' }, .1)
+        .fromTo('.opening-mark', { x: -18, opacity: 0 }, { x: 0, opacity: .52, duration: .7, clearProps: 'transform,opacity' }, .45)
         .fromTo('.hero .eyebrow, .hero p, .hero-actions', { y: 10, opacity: .7 },
           { y: 0, opacity: 1, duration: .5, stagger: .08, clearProps: 'transform,opacity' }, .28);
     }

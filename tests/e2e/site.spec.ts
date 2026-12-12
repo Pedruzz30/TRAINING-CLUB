@@ -260,3 +260,23 @@ test('image-only campaign fallback uses responsive sources without video downloa
   await expect(page.locator('[data-campaign-toggle]')).toHaveCount(0);
   expect(mediaRequests).toEqual([]);
 });
+
+test('editorial opening separates copy and photography without video', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => document.fonts.ready);
+    const copy = await page.locator('.opening-copy').boundingBox();
+    const figure = await page.locator('.opening-figure').boundingBox();
+    expect(copy).not.toBeNull();
+    expect(figure).not.toBeNull();
+    if (!copy || !figure) throw new Error('Missing editorial opening layout');
+    if (width <= 700) expect(figure.y).toBeGreaterThanOrEqual(copy.y + copy.height - 1);
+    else expect(figure.x).toBeGreaterThanOrEqual(copy.x + copy.width - 1);
+    await expect(page.locator('.opening-figcaption')).toContainText('IMAGEM CONCEITUAL');
+    await expect(page.locator('.hero-actions .btn')).toHaveAttribute('href', '#essencia');
+    await expect(page.locator('.training-panel')).toHaveCount(2);
+    await expect(page.locator('video')).toHaveCount(0);
+  }
+});

@@ -9,12 +9,12 @@ import campaign from '../../../assets/campaign.webp';
     <div class="train-grid editorial-grid">
       <article class="train-card training-strength reveal">
         <div class="micro"><span>01 / STRENGTH</span><span>FORÇA</span></div>
-        <svg class="training-graphic" viewBox="0 0 400 280" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><g transform="rotate(-28 200 140)"><rect x="50" y="86" width="44" height="108"/><rect x="98" y="60" width="48" height="160"/><rect x="146" y="127" width="108" height="26"/><rect x="254" y="60" width="48" height="160"/><rect x="306" y="86" width="44" height="108"/><path d="M122 60v160m156-160v160"/></g><circle cx="200" cy="140" r="130" stroke-dasharray="3 9"/></svg>
+        <div class="training-panel"><svg class="training-graphic" viewBox="0 0 400 280" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><g transform="rotate(-28 200 140)"><rect x="50" y="86" width="44" height="108"/><rect x="98" y="60" width="48" height="160"/><rect x="146" y="127" width="108" height="26"/><rect x="254" y="60" width="48" height="160"/><rect x="306" y="86" width="44" height="108"/><path d="M122 60v160m156-160v160"/></g><circle cx="200" cy="140" r="130" stroke-dasharray="3 9"/></svg></div>
         <h3>Força.</h3><p>Construa uma base sólida. Desenvolva seu potencial com consistência.</p>
       </article>
       <article class="train-card training-endurance reveal">
-        <Picture src={campaign} formats={['avif','webp']} widths={[640,960]} sizes="(max-width: 700px) 90vw, 44vw" alt="" loading="lazy" class="training-photo" />
         <div class="micro"><span>02 / ENDURANCE</span><span>IMAGEM CONCEITUAL</span></div>
+        <div class="training-panel"><Picture src={campaign} formats={['avif','webp']} widths={[640,960]} sizes="(max-width: 700px) 90vw, 44vw" alt="" loading="lazy" class="training-photo" /></div>
         <h3>Resistência.</h3><p>Encontre o seu ritmo. Descubra o que você é capaz de sustentar.</p>
       </article>
       <article class="train-card training-consistency reveal">
