@@ -17,8 +17,8 @@ export function initReveal(): void {
       intro.fromTo('.nav .mark path', { opacity: .45 }, { opacity: 1, duration: .6 }, 0)
         .fromTo('.hero-line', { y: 18, clipPath: 'inset(0 0 100% 0)' },
           { y: 0, clipPath: 'inset(0 0 0% 0)', duration: .72, stagger: .13, clearProps: 'transform,clipPath' }, 0)
-        .fromTo('.opening-image-frame', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .85, clearProps: 'clipPath' }, .1)
-        .fromTo('.opening-mark', { x: -18, opacity: 0 }, { x: 0, opacity: .52, duration: .7, clearProps: 'transform,opacity' }, .45)
+        .fromTo('.focus-word', { clipPath: 'inset(100% 0 0 0)', y: 12 }, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: .85, clearProps: 'clipPath,transform' }, 0)
+        .fromTo('.runner-artwork', { x: -18, opacity: .15 }, { x: 0, opacity: 1, duration: .8, clearProps: 'transform,opacity' }, .2)
         .fromTo('.hero .eyebrow, .hero p, .hero-actions', { y: 10, opacity: .7 },
           { y: 0, opacity: 1, duration: .5, stagger: .08, clearProps: 'transform,opacity' }, .28);
     }
@@ -51,9 +51,9 @@ export function initReveal(): void {
 
   // Keep heavier continuous motion on larger fine-pointer screens.
   media.add('(min-width: 1001px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-    if (!document.querySelector('.hero-image')) return;
-    gsap.fromTo('.hero-image', { scale: 1.02, yPercent: 0 }, {
-      scale: 1.09, yPercent: 3, ease: 'none',
+    if (!document.querySelector('.focus-athlete')) return;
+    gsap.fromTo('.focus-athlete', { y: 0 }, {
+      y: 14, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 },
     });
   });

@@ -247,36 +247,36 @@ test('editorial layout fits common viewport widths', async ({ page }) => {
   }
 });
 
-test('image-only campaign fallback uses responsive sources without video downloads', async ({ page }) => {
+test('FOCO uses independent artwork and text layers, without video', async ({ page }) => {
   const mediaRequests: string[] = [];
   page.on('request', request => { if (request.resourceType() === 'media') mediaRequests.push(request.url()); });
-  await page.goto('/');
-  const picture = page.locator('.campaign-media picture');
-  await expect(picture).toHaveCount(1);
-  await expect(picture.locator('source[type="image/avif"]')).toHaveCount(1);
-  await expect(picture.locator('source[type="image/webp"]')).toHaveCount(1);
-  await expect.poll(() => picture.locator('img').evaluate(el => el instanceof HTMLImageElement && el.complete && el.naturalWidth > 0)).toBe(true);
-  await expect(page.locator('[data-campaign-video]')).toHaveCount(0);
-  await expect(page.locator('[data-campaign-toggle]')).toHaveCount(0);
-  expect(mediaRequests).toEqual([]);
-});
-
-test('editorial opening separates copy and photography without video', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [320, 390, 768, 1440]) {
+  for (const width of [320, 390, 768, 1024, 1440, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    const copy = await page.locator('.opening-copy').boundingBox();
-    const figure = await page.locator('.opening-figure').boundingBox();
-    expect(copy).not.toBeNull();
-    expect(figure).not.toBeNull();
-    if (!copy || !figure) throw new Error('Missing editorial opening layout');
-    if (width <= 700) expect(figure.y).toBeGreaterThanOrEqual(copy.y + copy.height - 1);
-    else expect(figure.x).toBeGreaterThanOrEqual(copy.x + copy.width - 1);
-    await expect(page.locator('.opening-figcaption')).toContainText('IMAGEM CONCEITUAL');
-    await expect(page.locator('.hero-actions .btn')).toHaveAttribute('href', '#essencia');
+    const word = page.getByRole('img', { name: 'FOCO', exact: true });
+    await expect(word).toBeVisible();
+    await expect(word.locator('text')).toHaveText('FOCO');
+    await expect(page.locator('.runner-artwork')).toHaveCount(1);
+    const geometry = await page.evaluate(() => {
+      const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const stage = bounds('.focus-stage');
+      const text = bounds('.focus-word');
+      const athlete = bounds('.focus-athlete');
+      const caption = bounds('.focus-caption');
+      return {
+        textFits: text.left >= stage.left - 1 && text.right <= stage.right + 1,
+        overlaps: athlete.left < text.right && athlete.right > text.left && athlete.top < text.bottom && athlete.bottom > text.top,
+        captionBelow: caption.top >= stage.bottom - 1,
+        aboveText: Number(getComputedStyle(document.querySelector('.focus-athlete')!).zIndex) > Number(getComputedStyle(document.querySelector('.focus-word')!).zIndex),
+      };
+    });
+    expect(geometry).toEqual({ textFits: true, overlaps: true, captionBelow: true, aboveText: true });
+    await expect(page.locator('.focus-actions .btn')).toHaveAttribute('href', '#essencia');
+    await expect(page.locator('.focus-history')).toHaveAttribute('href', '#fundador');
     await expect(page.locator('.training-panel')).toHaveCount(2);
     await expect(page.locator('video')).toHaveCount(0);
   }
+  expect(mediaRequests).toEqual([]);
 });
