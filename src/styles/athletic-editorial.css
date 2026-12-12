@@ -1,0 +1,101 @@
+/* 0.5 — Athletic Editorial. Photo assets remain independently replaceable. */
+.editorial-opening {
+  display:block; min-height:0; isolation:isolate; background:var(--ivy);
+  padding-block:clamp(24px,3.5vw,54px) 0;
+}
+.opening-wrap { position:relative; }
+.opening-masthead,.opening-footer,.opening-figcaption {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:8px 20px; color:var(--sage);
+}
+.opening-masthead { padding-bottom:18px; border-bottom:1px solid var(--editorial-rule); }
+.editorial-opening .opening-masthead .eyebrow { margin:0; }
+.opening-grid {
+  display:grid; grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);
+  align-items:center; gap:clamp(24px,3.5vw,58px);
+  padding-block:clamp(24px,4vw,60px);
+}
+.opening-grid>* { min-width:0; }
+.opening-copy { position:relative; container-type:inline-size; }
+.opening-series { display:block; color:var(--sage); margin-bottom:clamp(22px,4vw,52px); }
+.editorial-opening h1 {
+  font-size:clamp(44px,8vw,116px); font-size:clamp(38px,18cqi,132px);
+  line-height:.88; letter-spacing:-.035em; max-width:100%; overflow-wrap:normal;
+}
+.editorial-opening .hero-line { display:block; padding-bottom:.12em; }
+.editorial-opening .hero-line + .hero-line { font-size:1.36em; margin-top:-.06em; }
+.editorial-opening .hero-caption { display:block; margin-top:clamp(16px,3vw,35px); }
+.editorial-opening .hero-caption p { max-width:390px; color:var(--ivory); }
+.editorial-opening .hero-actions { align-items:center; margin-top:26px; gap:18px 25px; }
+.editorial-opening .hero-actions .text-link { color:var(--sage); min-height:44px; align-items:center; padding:8px 0; }
+.opening-figure { margin:0; min-width:0; }
+.opening-visual { position:relative; isolation:isolate; aspect-ratio:4/4.5; background:var(--forest); padding:12px 34px 12px 12px; }
+.opening-image-frame { position:relative; height:100%; overflow:hidden; isolation:isolate; background:var(--charcoal); }
+.editorial-opening .campaign-media { z-index:0; }
+.editorial-opening .campaign-media .hero-image { object-position:82% center; }
+.opening-visual::after { content:""; position:absolute; inset:12px 34px 12px 12px; border:1px solid #e8e2d344; pointer-events:none; }
+.opening-mark { position:absolute; width:54%; bottom:5%; left:3%; color:var(--ivory); opacity:.52; pointer-events:none; }
+.opening-figure-index { position:absolute; top:14px; right:8px; text-align:center; color:var(--sage); }
+.opening-figcaption { padding-top:12px; font-size:9px; }
+.opening-footer { padding-block:18px; border-top:1px solid var(--editorial-rule); }
+.opening-scroll { color:var(--ivory); padding-block:8px; }
+.opening-scroll:hover { color:var(--sage); }
+.editorial-index { background:var(--sage); color:var(--ivy); border:0; }
+.editorial-index .index-item { border-color:var(--paper-rule); }
+.editorial-index .index-item b { color:var(--forest); }
+.editorial-index .index-item span { letter-spacing:-.015em; }
+/* Typography-led paper spread */
+.editorial-intro .intro-grid { align-items:start; }
+.editorial-intro h2 { font-size:clamp(58px,8vw,120px); }
+.editorial-intro .intro-copy { align-self:end; border-left:1px solid var(--paper-rule); padding-left:clamp(16px,2vw,30px); }
+.editorial-values .pillar h3 { font-family:var(--display); font-size:clamp(28px,3vw,42px); line-height:1; text-transform:uppercase; }
+/* Independent image panels: swap assets later without changing copy or grid. */
+.editorial-training { background:var(--forest); }
+.editorial-training::before { opacity:.04; }
+.editorial-training .train-card {
+  background:none; border:0; border-top:1px solid var(--editorial-rule);
+  padding:16px 0 24px; aspect-ratio:auto; min-height:0!important; overflow:visible;
+}
+.editorial-training .train-card .micro { color:var(--sage); margin-bottom:14px; }
+.editorial-training .training-endurance { margin-top:clamp(28px,5vw,74px); }
+.training-panel { position:relative; aspect-ratio:4/3; overflow:hidden; isolation:isolate; background:var(--ivy); }
+.training-strength .training-panel { aspect-ratio:4/4.5; background:var(--charcoal); }
+.training-panel .training-graphic { z-index:0; top:8%; height:84%; }
+.training-panel picture,.training-panel .training-photo { z-index:0; object-position:72% center; }
+.training-panel::after { content:""; position:absolute; inset:12px; border:1px solid #e8e2d33b; pointer-events:none; }
+.editorial-training .training-endurance::after { display:none; }
+.editorial-training .train-card h3 { margin:22px 0 10px; font-size:clamp(40px,6.4vw,88px); }
+.editorial-training .train-card p { max-width:420px; color:var(--ivory); }
+.editorial-training .training-consistency { grid-column:1/-1; border-bottom:1px solid var(--editorial-rule); background:none; padding:22px 0 28px; }
+.editorial-training .training-consistency h3 { margin-top:0; }
+.editorial-founder { background:var(--ivory); color:var(--ivy); }
+.editorial-founder .chapter-line { color:var(--forest); border-color:var(--paper-rule); }
+.editorial-founder h2 em,.editorial-founder .text-link,.editorial-founder .founder-meta span { color:#526343; }
+.editorial-founder p { color:#41483b; }
+.editorial-founder .founder-meta { border-color:var(--paper-rule); }
+.editorial-founder .archive-card { color:var(--ivory); }
+.editorial-manifesto h2 { letter-spacing:-.025em; }
+@media(max-width:1000px) {
+  .opening-grid { gap:24px; }
+  .opening-visual { aspect-ratio:3/4; }
+}
+@media(max-width:700px) {
+  .opening-grid { grid-template-columns:minmax(0,1fr); gap:28px; padding-block:26px; }
+  .opening-series { margin-bottom:16px; }
+  .editorial-opening h1 { font-size:clamp(40px,17cqi,110px); }
+  .editorial-opening .hero-caption { margin-top:14px; }
+  .editorial-opening .hero-actions { margin-top:18px; }
+  .opening-visual { aspect-ratio:4/3.7; }
+  .opening-footer { gap:5px 14px; }
+  .opening-footer>span:last-child { display:none; }
+  .editorial-intro h2 { font-size:clamp(44px,12vw,82px); }
+  .editorial-intro .intro-copy { border:0; padding:0; }
+  .editorial-training .training-endurance { margin-top:0; }
+  .training-strength .training-panel { aspect-ratio:4/3; }
+  .editorial-training .train-card h3 { font-size:clamp(38px,10vw,65px); }
+}
+@media(max-width:360px) {
+  .editorial-opening .hero-actions .text-link { width:auto; }
+  .opening-masthead,.opening-figcaption { font-size:9px; }
+  .opening-footer { font-size:9px; }
+}

@@ -1,0 +1,24 @@
+---
+import { Picture } from 'astro:assets';
+import campaign from '../../../assets/campaign.webp';
+import { campaignVideo } from '../../data/media';
+interface Props { imageOnly?: boolean; }
+const { imageOnly = false } = Astro.props;
+const desktop = campaignVideo.desktop;
+const mobile = campaignVideo.mobile;
+const hasVideo = !imageOnly && Boolean(desktop?.webm || desktop?.mp4 || mobile?.webm || mobile?.mp4);
+---
+<div class="campaign-media">
+  <Picture src={campaign} formats={['avif','webp']} widths={[640,960,1440,1672]}
+    sizes={imageOnly ? "(max-width: 700px) 90vw, 45vw" : "100vw"} class="hero-image" alt="Imagem conceitual de um corredor em uma estrada cercada por mata"
+    loading="eager" fetchpriority="high" />
+  {hasVideo && <video class="campaign-video" data-campaign-video
+    data-desktop-webm={desktop?.webm} data-desktop-mp4={desktop?.mp4}
+    data-mobile-webm={mobile?.webm} data-mobile-mp4={mobile?.mp4}
+    muted loop playsinline preload="none" aria-hidden="true"></video>}
+</div>
+{hasVideo && <button class="campaign-toggle micro" type="button" data-campaign-toggle hidden aria-label="Reproduzir vídeo de campanha">Reproduzir vídeo</button>}
+<script>
+  import { initCampaignVideo } from '../../scripts/campaign-video';
+  initCampaignVideo();
+</script>
