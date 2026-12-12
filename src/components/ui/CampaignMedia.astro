@@ -9,7 +9,7 @@ const mobile = campaignVideo.mobile;
 const hasVideo = !imageOnly && Boolean(desktop?.webm || desktop?.mp4 || mobile?.webm || mobile?.mp4);
 ---
 <div class="campaign-media">
-  <Picture src={campaign} formats={['avif','webp']} widths={[640,960,1440,1672]}
+  <Picture src={campaign} formats={['avif','webp']} fallbackFormat='webp' widths={[640,960,1440,1672]}
     sizes={imageOnly ? "(max-width: 700px) 90vw, 45vw" : "100vw"} class="hero-image" alt="Imagem conceitual de um corredor em uma estrada cercada por mata"
     loading="eager" fetchpriority="high" />
   {hasVideo && <video class="campaign-video" data-campaign-video
