@@ -19,7 +19,14 @@ Approved direction: preserve Athletic Heritage palette, logo and typefaces, but 
 
 ## FOCO 0.5.1
 
-- O SVG mant?m a propor??o do viewBox. A inclina??o e o ajuste horizontal s?o fixos, com os glifos em Barlow Condensed e o nome acess?vel FOCO. Em telas baixas, a altura dispon?vel tamb?m limita a largura da palavra.
-- A corredora usa a altura do palco e preserva a propor??o original. No mobile, a palavra sobe e os controles passam a quebrar conforme o espa?o dispon?vel. O fundo mant?m a textura com um gradiente localizado na legenda.
-- A grade reserva a altura intr?nseca da legenda e dos controles. O espa?o restante usa a viewport pequena e a altura medida da navbar e da faixa de pr?via. O ResizeObserver observa a caixa de borda, incluindo altera??es de padding. Sem medi??o, o CSS usa uma reserva de 118 px. Em telas muito baixas ou com texto ampliado, a se??o cresce com o conte?do.
-- O build mant?m WebP responsivo com transpar?ncia. A sele??o da variante da corredora considera a altura da viewport em desktop e a largura dispon?vel em mobile. A anima??o de entrada termina ao focar um controle e ? revertida ao ativar movimento reduzido.
+- O SVG mantém a proporção do viewBox. A inclinação e o ajuste horizontal são fixos, com os glifos em Barlow Condensed e o nome acessível FOCO. Em telas baixas, a altura disponível também limita a largura da palavra.
+- A corredora usa a altura do palco e preserva a proporção original. No mobile, a palavra sobe e os controles passam a quebrar conforme o espaço disponível. O fundo mantém a textura com um gradiente localizado na legenda.
+- A grade reserva a altura intrínseca da legenda e dos controles. O espaço restante usa a viewport pequena e a altura medida da navbar e da faixa de prévia. O ResizeObserver observa a caixa de borda, incluindo alterações de padding. Sem medição, o CSS usa uma reserva de 118 px. Em telas muito baixas ou com texto ampliado, a seção cresce com o conteúdo.
+- O build mantém WebP responsivo com transparência. A seleção da variante da corredora considera a altura da viewport em desktop e a largura disponível em mobile. A animação de entrada termina ao focar um controle e é revertida ao ativar movimento reduzido.
+
+## Homologação visual
+
+- Execute `npm run quality` para verificar o projeto completo.
+- O teste `hero-visual.spec.ts` captura a primeira tela e a Hero completa no build de produção, com fontes e imagens carregadas e movimento reduzido. As capturas não são goldens nem certificam qualidade estética automaticamente.
+- O GitHub Actions disponibiliza o artefato `hero-visual-review`, contendo imagens e um JSON com medidas do palco, tipografia, controles e recursos de imagem. Os bytes codificados são medidas dos recursos carregados, não uma medição de velocidade ou Core Web Vitals.
+- Revise visualmente todas as capturas antes de homologar a campanha. Preserve a aprovação humana nos monitores reais.
