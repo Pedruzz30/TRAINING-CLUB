@@ -846,3 +846,35 @@ test('results preview is correctly placed and never invents a case', async ({ pa
     expect(width<=700?geometry.stacked:geometry.sideBySide).toBe(true);
   }
 });
+
+test('hero magnetic scroll button attracts the icon within a stable clickable halo', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop','Fine mouse pointer interaction');
+  await page.setViewportSize({width:1440,height:900});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/#inicio');
+  const link=page.locator('[data-magnetic-scroll]');
+  await link.scrollIntoViewIfNeeded();
+  const box=await link.boundingBox();
+  if (!box) throw new Error('Missing scroll link');
+  const x=box.x+box.width+8, y=box.y+box.height/2;
+  expect(await page.evaluate(({x,y})=>!!document.elementFromPoint(x,y)?.closest('[data-magnetic-scroll]'),{x,y})).toBe(true);
+  await page.mouse.move(x,y);
+  await expect(link).toHaveAttribute('data-magnetic-active','');
+  const offset=()=>link.evaluate(el=>{
+    const a=el.getBoundingClientRect(), b=el.querySelector('svg')!.getBoundingClientRect();
+    return b.left+b.width/2-a.left-a.width/2;
+  });
+  await expect.poll(offset).toBeGreaterThan(3);
+  expect(await offset()).toBeLessThanOrEqual(14.5);
+  const moved=await link.boundingBox();
+  expect(moved).toEqual(box);
+  await page.mouse.move(box.x-40,y);
+  await expect(link).not.toHaveAttribute('data-magnetic-active','');
+  await expect.poll(async()=>Math.abs(await offset())).toBeLessThan(1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.mouse.move(x,y);
+  await expect(link).not.toHaveAttribute('data-magnetic-active','');
+  await expect.poll(async()=>Math.abs(await offset())).toBeLessThan(1);
+  await page.mouse.click(x,y);
+  await expect(page).toHaveURL(/#essencia$/);
+});

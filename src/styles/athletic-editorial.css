@@ -279,7 +279,6 @@ body:has(.focus-hero) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .focus-scroll:hover svg { transform: translateY(2px); }
   .focus-actions .btn:hover { transform: translateY(-1px); }
   .focus-actions .btn:active { transform: translateY(0); }
   .focus-history:hover svg { transform: translateX(3px); }
@@ -532,3 +531,24 @@ body:has(.focus-hero) {
   .editorial-training .train-card h3 { font-size:clamp(38px,10vw,65px); }
 }
 
+
+/* Keep the layout and anchor fixed; only the visible circle moves. */
+.focus-scroll[data-magnetic-scroll] { position:relative; isolation:isolate; }
+.focus-scroll[data-magnetic-scroll] svg {
+  position:relative; z-index:1; pointer-events:none;
+}
+@media (any-hover:hover) and (any-pointer:fine) {
+  .focus-scroll[data-magnetic-scroll]::before {
+    content:""; position:absolute; inset:-14px -16px -4px; z-index:0;
+    cursor:pointer;
+  }
+}
+@media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .focus-scroll[data-magnetic-scroll] svg {
+    transform:translate3d(var(--magnet-x,0px),var(--magnet-y,0px),0);
+    transition:background var(--duration-fast),color var(--duration-fast),transform 280ms var(--ease-out);
+  }
+  .focus-scroll[data-magnetic-active] svg {
+    transition-duration:var(--duration-fast),var(--duration-fast),140ms;
+  }
+}

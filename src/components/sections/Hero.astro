@@ -37,8 +37,13 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
     </div>
     <div class="focus-footer">
       <span class="micro focus-art-label">CAMPANHA CONCEITUAL</span>
-      <a class="focus-scroll" href="#essencia" aria-label="Role para explorar o clube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+      <a class="focus-scroll" data-magnetic-scroll href="#essencia" aria-label="Role para explorar o clube"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
       <span class="micro">FIG. 01 / FOCO</span>
     </div>
   </div>
 </section>
+
+<script>
+  import { initMagneticScroll } from '../../scripts/magnetic-scroll';
+  initMagneticScroll();
+</script>
