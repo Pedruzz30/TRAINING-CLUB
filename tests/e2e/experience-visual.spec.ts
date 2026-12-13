@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 
 test('experience visual contract and media budget', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const sizes = info.project.name === 'desktop' ? [[1440, 900], [768, 1024]] : [[390, 844], [320, 568]];
+  test.setTimeout(90_000);
+  const sizes = info.project.name === 'desktop' ? [[1024,600],[1280,720],[1366,625],[1366,768],[1440,900],[1920,900],[1920,1080],[2560,1440],[3440,1440],[3840,2160],[768,1024]] : [[390,844],[320,568]];
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   for (const [width, height] of sizes) {
@@ -63,6 +64,36 @@ test('experience visual contract and media budget', async ({ page }, info) => {
     expect(metrics.external).toBe(false);
     expect(metrics.transfer).toBeLessThanOrEqual(450 * 1024);
     expect(metrics.photoCount).toBe(3);
+    if (width >= 1001 && height >= 500) {
+      await section.evaluate(el => el.scrollIntoView({block:'start', behavior:'auto'}));
+      const spread = await section.evaluate(el => {
+        const rect = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
+        const heading = rect('.experience-heading');
+        const gym = rect('.experience-environment');
+        const strength = rect('.experience-strength figure');
+        const performance = rect('.experience-performance figure');
+        const strengthCopy = rect('.experience-strength .experience-story-copy');
+        const performanceCopy = rect('.experience-performance .experience-story-copy');
+        const bottom = rect('.experience-footer').bottom;
+        const nav = document.querySelector('.nav')!.getBoundingClientRect();
+        const sectionBox = el.getBoundingClientRect();
+        return {
+          top: sectionBox.top,
+          bottom: sectionBox.bottom,
+          footerBottom: bottom,
+          navBottom: nav.bottom,
+          sideBySide: heading.right <= gym.left + 1,
+          storiesAligned: Math.abs(strength.top - performance.top) <= 2,
+          copyBeside: strength.right <= strengthCopy.left + 1 && performance.right <= performanceCopy.left + 1,
+        };
+      });
+      const label = `${width}x${height}`;
+      expect(spread.sideBySide && spread.storiesAligned && spread.copyBeside, label).toBe(true);
+      expect(spread.top, label).toBeGreaterThanOrEqual(spread.navBottom - 2);
+      expect(spread.bottom, label).toBeLessThanOrEqual(height + 2);
+      expect(spread.footerBottom, label).toBeLessThanOrEqual(height + 2);
+      await page.screenshot({path:info.outputPath(`experience-viewport-${width}x${height}.png`), animations:'disabled',scale:'css'});
+    }
     await section.screenshot({ path: info.outputPath(`experience-${width}x${height}.png`), animations: 'disabled' });
   }
   expect(errors).toEqual([]);

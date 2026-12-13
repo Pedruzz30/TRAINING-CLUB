@@ -3,106 +3,132 @@ import ExperienceArtwork from '../ui/ExperienceArtwork.astro';
 import { experienceMedia } from '../../data/experience';
 ---
 <section class="intro section editorial-intro experience" id="essencia" aria-labelledby="experience-title">
-  <div class="wrap">
+  <div class="wrap experience-wrap">
     <div class="chapter-line reveal experience-chapter">
       <span class="eyebrow">02 / A experiência LUCAND</span>
-      <span class="micro">TRAINING CLUB / 2027</span><span class="experience-rule" aria-hidden="true"></span>
+      <span class="micro">TRAINING CLUB / 2027</span>
+      <span class="experience-rule" aria-hidden="true"></span>
     </div>
-    <div class="intro-grid editorial-grid experience-heading reveal">
-      <h2 class="display" id="experience-title"><span class="experience-title-line">Mais que treino.</span><em class="experience-title-line">Evolução real.</em></h2>
-      <div class="intro-copy">
-        <p>Da primeira repetição ao próximo desafio. Uma proposta de academia onde força, movimento e constância fazem parte da sua evolução.</p>
-        <a class="btn experience-cta" href="#treinamento">Nossa filosofia <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <div class="experience-main">
+      <div class="experience-heading reveal">
+        <h2 class="display" id="experience-title"><span class="experience-title-line">Mais que treino.</span><em class="experience-title-line">Evolução real.</em></h2>
+        <div class="experience-copy">
+          <p>Cada repetição, cada desafio e cada conquista fazem parte da construção da sua melhor versão.</p>
+          <a class="btn experience-cta" href="#treinamento">Nossa filosofia <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        </div>
+        <svg class="experience-motif" viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M39 10H54L18 74H3ZM60 10H75L39 74H24Z" fill="none" stroke="currentColor" stroke-width=".6"/></svg>
       </div>
+      <figure class="experience-environment reveal">
+        <ExperienceArtwork kind="environment" {...experienceMedia.environment} />
+        <figcaption class="experience-caption micro"><span>FIG. 01 / O AMBIENTE DE TREINO</span></figcaption>
+      </figure>
     </div>
-    <figure class="experience-environment reveal">
-      <ExperienceArtwork kind="environment" {...experienceMedia.environment} />
-      <figcaption class="experience-caption micro"><span>FIG. 01 / O AMBIENTE DE TREINO</span><span>CONCEITO VISUAL</span></figcaption>
-    </figure>
     <div class="experience-stories">
       <article class="experience-story experience-strength reveal">
         <figure>
           <ExperienceArtwork kind="strength" {...experienceMedia.strength} />
-          <figcaption class="experience-caption micro"><span>02 / STRENGTH</span><span>FORÇA</span></figcaption>
         </figure>
-        <div class="story-heading"><h3 class="display">Força.</h3><span class="story-index micro" aria-hidden="true">01 / 02</span></div>
-        <p>Construa sua base. Desenvolva seu potencial a cada repetição.</p>
+        <div class="experience-story-copy">
+          <span class="story-index micro">01 / STRENGTH</span>
+          <div class="story-heading"><h3 class="display">Força.</h3></div>
+          <p>Construa sua base. Supere seus limites.</p>
+        </div>
       </article>
       <article class="experience-story experience-performance reveal">
         <figure>
           <ExperienceArtwork kind="performance" {...experienceMedia.performance} />
-          <figcaption class="experience-caption micro"><span>03 / PERFORMANCE</span><span>MOVIMENTO</span></figcaption>
         </figure>
-        <div class="story-heading"><h3 class="display">Supere-se.</h3><span class="story-index micro" aria-hidden="true">02 / 02</span></div>
-        <p>Treine com intenção. Evolua no seu ritmo, um desafio de cada vez.</p>
+        <div class="experience-story-copy">
+          <span class="story-index micro">02 / PERFORMANCE</span>
+          <div class="story-heading"><h3 class="display">Supere-se.</h3></div>
+          <p>Movimento com intenção e propósito.</p>
+        </div>
       </article>
     </div>
     <div class="experience-footer reveal">
-      <div class="experience-signature"><svg viewBox="0 0 100 84" aria-hidden="true"><path fill="currentColor" d="M39 10H54L18 74H3ZM60 10H75L39 74H24ZM75 10L99 74H82L67 30Z"/></svg><div><span class="micro">FORÇA / DISCIPLINA / CONSTÂNCIA</span><h3 class="display">Cada repetição importa.</h3></div></div>
-      <p>Conceito da marca. Estrutura e modalidades serão confirmadas antes da inauguração.</p>
+      <div class="experience-signature">
+        <div class="experience-brand"><svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path fill="currentColor" d="M39 10H54L18 74H3ZM60 10H75L39 74H24ZM75 10L99 74H82L67 30Z"/></svg><span class="micro">FORÇA / DISCIPLINA / CONSTÂNCIA</span></div>
+        <h3 class="micro">Cada repetição importa.<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
+      </div>
+      <p>Imagens conceituais. Estrutura e modalidades serão confirmadas antes da inauguração.</p>
     </div>
   </div>
 </section>
 <style>
-  .experience { padding-block: clamp(48px,6.5vw,96px); }
+  /* Height-aware editorial spread. Flow layout remains available for small
+     viewports, browser zoom and enlarged text; nothing is clipped to 100vh. */
+  .experience {
+    --experience-available: calc(100svh - max(88px, var(--focus-header-space, 78px)));
+    padding-block:clamp(34px,5vw,72px);
+  }
+  .experience-wrap { container-type:inline-size; }
   .experience-chapter { position:relative; border-bottom:0; }
   .experience-rule { position:absolute; bottom:0; left:0; right:0; height:1px; background:var(--paper-rule); transform-origin:left; }
-  .experience .experience-heading {
-    grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
-    align-items:end; gap:clamp(24px,4vw,64px);
-    margin-block:clamp(28px,4.2vw,60px) clamp(28px,4vw,58px);
-  }
-  .experience .experience-heading h2 {
-    grid-column:auto; min-width:0; font-size:clamp(44px,6.1vw,96px);
-    line-height:.94; letter-spacing:-.025em; overflow-wrap:normal;
-  }
+  .experience-main { display:grid; grid-template-columns:minmax(0,1fr); align-items:start; gap:24px; margin-top:28px; }
+  .experience-heading { position:relative; isolation:isolate; min-width:0; align-self:center; }
+  .experience .experience-heading h2 { font-size:clamp(38px,8vw,80px); line-height:.94; letter-spacing:-.025em; overflow-wrap:anywhere; }
   .experience-title-line { display:block; padding-bottom:.05em; }
-  .experience .experience-heading .intro-copy {
-    grid-column:auto; padding:0 0 2px clamp(16px,2vw,28px);
-    border-left:1px solid var(--paper-rule);
-  }
-  .experience .intro-copy p { margin:0 0 22px; max-width:430px; }
-  .experience-cta { color:var(--ivory); background:var(--ivy); border-color:var(--ivy); max-width:100%; gap:clamp(14px,3vw,30px); }
+  .experience-copy { position:relative; z-index:1; margin-top:16px; }
+  .experience-copy p { margin:0 0 16px; max-width:34ch; color:#41483b; font-size:clamp(14px,1.4vw,17px); line-height:1.55; }
+  .experience-cta { color:var(--ivory); background:var(--ivy); border-color:var(--ivy); max-width:100%; min-height:44px; padding:11px 16px; gap:clamp(14px,3vw,30px); }
   .experience-cta:hover { color:var(--ivory); background:var(--forest); border-color:var(--forest); }
   .experience-cta:focus-visible { outline-color:var(--ivy); }
+  .experience-motif { display:none; position:absolute; z-index:-1; width:30%; max-width:150px; right:-2%; bottom:-6px; color:var(--olive); opacity:.24; pointer-events:none; }
   .experience figure { margin:0; min-width:0; }
-  .experience-caption {
-    display:flex; align-items:baseline; justify-content:space-between;
-    flex-wrap:wrap; gap:6px 14px; padding-block:12px; color:#526343;
-    border-bottom:1px solid var(--paper-rule);
-  }
-  .experience-stories {
-    display:grid; grid-template-columns:repeat(12,minmax(0,1fr));
-    gap:clamp(16px,2vw,30px); margin-top:clamp(32px,5vw,76px);
-    align-items:start;
-  }
-  .experience-story { min-width:0; }
-  .experience-strength { grid-column:1 / span 5; }
-  .experience-performance { grid-column:7 / -1; margin-top:clamp(48px,8vw,116px); }
-  .story-heading { display:flex; align-items:baseline; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin:20px 0 10px; }
-  .experience-story h3 { font-size:clamp(44px,6vw,84px); line-height:.95; margin:0; overflow-wrap:anywhere; }
-  .story-index { color:#526343; }
-  .experience-story p { margin:0; max-width:420px; font-size:15px; line-height:1.65; color:#41483b; }
-  .experience-footer { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:center; gap:24px 48px; margin-top:clamp(36px,6vw,88px); padding-top:24px; border-top:1px solid var(--paper-rule); }
-  .experience-signature { display:flex; align-items:center; gap:clamp(12px,2vw,26px); min-width:0; }
-  .experience-signature svg { color:var(--olive); width:clamp(35px,5vw,72px); flex:none; }
-  .experience-signature .micro { color:#526343; }
-  .experience-signature h3 { font-size:clamp(26px,3.4vw,50px); margin-top:8px; }
-  .experience-footer p { max-width:430px; margin:0; color:#41483b; font-size:13px; line-height:1.6; }
-  @media(max-width:900px) {
-    .experience .experience-heading { grid-template-columns:minmax(0,1fr); gap:24px; }
-    .experience .experience-heading h2 { font-size:clamp(44px,9vw,80px); }
-    .experience .experience-heading .intro-copy { border-left:0; padding:0; }
-    .experience-strength { grid-column:1 / span 6; }
-    .experience-performance { grid-column:7 / -1; margin-top:48px; }
+  .experience-caption { display:flex; justify-content:flex-end; padding-top:6px; color:#526343; text-align:right; }
+  .experience-stories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,32px); margin-top:28px; align-items:start; }
+  .experience-story { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; min-width:0; }
+  .experience-story-copy { min-width:0; align-self:center; }
+  .story-index { display:block; color:#526343; font-weight:600; }
+  .story-index::after { content:""; display:block; width:24px; height:1px; background:currentColor; margin-block:9px 10px; }
+  .story-heading { margin:0 0 8px; }
+  .experience-story h3 { font-size:clamp(36px,5vw,64px); line-height:.95; margin:0; overflow-wrap:anywhere; }
+  .experience-story p { margin:0; max-width:28ch; font-size:clamp(14px,1.2vw,16px); line-height:1.5; color:#41483b; }
+  .experience-footer { margin-top:28px; padding-top:12px; border-top:1px solid var(--paper-rule); }
+  .experience-signature { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; }
+  .experience-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+  .experience-brand svg { color:var(--olive); width:38px; flex:none; }
+  .experience-brand .micro { color:#526343; border-left:1px solid var(--paper-rule); padding-left:14px; }
+  .experience-signature h3 { display:flex; align-items:center; gap:12px; font-weight:700; margin:0; }
+  .experience-signature h3 svg { width:15px; height:15px; flex:none; }
+  .experience-footer p { margin:6px 0 0; color:#41483b; font-size:11px; line-height:1.45; }
+  @media(min-width:1001px) and (min-height:500px) {
+    .experience { --experience-pad:clamp(12px,2svh,30px); padding-block:var(--experience-pad); min-block-size:var(--experience-available); }
+    .experience-wrap {
+      width:min(89vw, calc(var(--experience-available) * 2.3), 1920px);
+      padding-inline:0; display:grid; grid-template-rows:auto auto auto auto;
+      min-block-size:calc(var(--experience-available) - 2 * var(--experience-pad));
+      align-content:space-between; gap:clamp(8px,1.4svh,20px);
+    }
+    .experience-chapter { padding-bottom:clamp(7px,1.25svh,18px); }
+    .experience-main { grid-template-columns:minmax(0,.43fr) minmax(0,.57fr); gap:clamp(22px,4cqw,70px); margin-top:0; align-items:center; }
+    .experience .experience-heading h2 { font-size:clamp(34px,min(5.65cqw,10.4svh),108px); line-height:.91; letter-spacing:-.035em; }
+    .experience-copy { margin-top:clamp(9px,1.3svh,20px); }
+    .experience-copy p { margin-bottom:clamp(10px,1.6svh,20px); font-size:clamp(.8125rem,1.32cqw,1.125rem); line-height:1.45; max-width:34ch; }
+    .experience-cta { padding:9px clamp(14px,1.6cqw,24px); gap:clamp(15px,2cqw,30px); min-height:44px; }
+    .experience-motif { display:block; }
+    .experience .experience-environment :global(.experience-artwork) {
+      aspect-ratio:auto; block-size:min(24cqw,calc(var(--experience-available)*.44));
+    }
+    .experience-caption { padding-top:4px; font-size:clamp(9px,.75cqw,12px); }
+    .experience-stories { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,2.5cqw,42px); margin-top:0; align-items:center; }
+    .experience-story { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:clamp(12px,1.6cqw,28px); align-items:center; }
+    .experience-story :global(.experience-artwork) { aspect-ratio:auto; block-size:min(17.5cqw,calc(var(--experience-available)*.31)); }
+    .experience-story h3 { font-size:clamp(29px,min(4.25cqw,7.2svh),78px); letter-spacing:-.035em; }
+    .experience-story p { font-size:clamp(.8125rem,1.18cqw,1.0625rem); line-height:1.45; }
+    .story-index { font-size:clamp(9px,.87cqw,12px); letter-spacing:.12em; }
+    .story-index::after { margin-block:clamp(5px,1svh,12px); }
+    .experience-footer { margin-top:0; padding-top:clamp(7px,1.15svh,16px); }
+    .experience-brand svg { width:clamp(32px,3cqw,58px); }
+    .experience-footer p { text-align:right; font-size:clamp(10px,.8cqw,12px); margin-top:2px; }
   }
   @media(max-width:600px) {
-    .experience-stories { grid-template-columns:minmax(0,1fr); gap:36px; }
-    .experience-strength,.experience-performance { grid-column:1; margin-top:0; }
+    .experience-stories { grid-template-columns:minmax(0,1fr); gap:32px; }
+    .experience-main { margin-top:22px; gap:22px; }
+    .experience .experience-heading h2 { font-size:clamp(34px,11vw,62px); }
     .experience-story h3 { font-size:clamp(40px,11vw,64px); }
-    .experience .experience-heading h2 { font-size:clamp(34px,10vw,60px); }
-    .experience-footer { grid-template-columns:minmax(0,1fr); gap:14px; }
-    .experience-caption { font-size:10px; }
+    .experience-footer { margin-top:30px; }
+    .experience-signature { gap:10px; }
     .experience-cta { min-height:48px; }
   }
 </style>

@@ -23,3 +23,9 @@ The three PNG masters in assets/ are active by default. Optional overrides envir
 
 ## Validation
 The experience visual test captures desktop and mobile screenshots and checks bounds, image states, alt text, lazy loading, decoding and a 450 KiB total transfer budget for the three delivered image responses when transfer timing is available. CI requires all three committed images to render, checks source aspect ratios and delivered formats, and captures actual desktop and mobile layouts. A passing test does not approve conceptual photos as real facilities or represent Lighthouse certification.
+
+## Compact viewport composition
+- Desktop (>=1001px wide and >=500px high): one editorial spread below sticky navigation, text beside the environment image and two image/text stories aligned in the second row. Width, photo heights, spacing and typography respond to both viewport width and available height. A shorter viewport such as 1366x625 is included in the regression matrix, along with ultrawide and 4K sizes.
+- Photo frames on desktop intentionally crop the portrait strength master into a landscape editorial crop, keeping the face and dumbbell in view. Mobile retains its larger portrait crop and natural vertical flow.
+- The section uses a minimum height, not fixed height or hidden overflow, so enlarged text and very small viewports can expand instead of clipping content. No scroll snapping or forced scroll.
+- All copy and conceptual image disclosures remain visible, with the compact footer and original anchor links preserved. Hero and navigation files are unchanged.

@@ -540,7 +540,7 @@ test('academy experience presents three conceptual panels with responsive layout
   }
 });
 
-test('academy editorial uses unequal image proportions and accessible controls', async ({ page }) => {
+test('academy editorial adapts image proportions and preserves accessible controls', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [320, 390, 768, 1024, 1440, 2560]) {
     await page.setViewportSize({ width, height: 900 });
@@ -562,8 +562,13 @@ test('academy editorial uses unequal image proportions and accessible controls',
         offset: performance.top - strength.top,
       };
     });
-    expect(layout.portrait && layout.landscape && layout.headingFits && layout.noOverflow, String(width)).toBe(true);
-    if (width > 600) expect(layout.offset).toBeGreaterThan(20);
+    expect(layout.landscape && layout.headingFits && layout.noOverflow, String(width)).toBe(true);
+    if (width >= 1001) {
+      expect(layout.portrait).toBe(false);
+      expect(Math.abs(layout.offset)).toBeLessThan(2);
+    } else {
+      expect(layout.portrait).toBe(true);
+    }
     const cta = section.getByRole('link', { name: 'Nossa filosofia' });
     await cta.focus();
     await expect(cta).toHaveCSS('outline-style', 'solid');
