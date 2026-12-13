@@ -311,7 +311,7 @@ test('FOCO uses independent artwork and text layers, without video', async ({ pa
     })).toBeLessThan(10);
     await expect(page.locator('.focus-actions .btn')).toHaveAttribute('href', '#essencia');
     await expect(page.locator('.focus-history')).toHaveAttribute('href', '#fundador');
-    await expect(page.locator('.training-panel')).toHaveCount(2);
+    await expect(page.locator('.discipline-pillar')).toHaveCount(3);
     await expect(page.locator('video')).toHaveCount(0);
   }
   expect(mediaRequests).toEqual([]);
@@ -612,4 +612,28 @@ test('hero transitions directly into academy experience without the pillars stri
     while (next?.matches('script,style,template')) next = next.nextElementSibling;
     return next?.id;
   })).toBe('essencia');
+});
+
+test('discipline spread preserves anchors, readable geometry and conceptual labels', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 768, 1024, 1440, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#treinamento');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('#treinamento');
+    await expect(section.getByRole('heading', {level:2})).toHaveText('Disciplina.');
+    await expect(section.locator('.discipline-pillar h3')).toHaveText(['Propósito.', 'Constância.', 'Progressão.']);
+    await expect(section.locator('.discipline-photo-credit')).toHaveText('IMAGEM CONCEITUAL');
+    await expect(section.locator('.discipline-diagram figcaption')).toContainText('ILUSTRAÇÃO CONCEITUAL');
+    await expect(section.getByRole('link', {name:'Respeite o processo.'})).toHaveAttribute('href','#fundador');
+    const geometry = await section.evaluate(el => {
+      const b = (s:string) => el.querySelector(s)!.getBoundingClientRect();
+      const photo = b('.discipline-figure'), pillars = b('.discipline-pillars'), title = el.querySelector('h2')!;
+      return { stacked:pillars.top >= photo.bottom - 1, sideBySide:pillars.left >= photo.right - 1, titleFits:title.scrollWidth <= title.clientWidth + 1, pageFits:document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 };
+    });
+    expect(geometry.pageFits).toBe(true);
+    expect(geometry.titleFits).toBe(true);
+    expect(width <= 700 ? geometry.stacked : geometry.sideBySide).toBe(true);
+    await expect(section.locator('.discipline-heading')).toHaveCSS('opacity','1');
+  }
 });

@@ -51,6 +51,28 @@ export function initReveal(): void {
         animations.set(target, timeline);
         continue;
       }
+      if (target.closest('.discipline')) {
+        const timeline = gsap.timeline({
+          defaults: { ease: 'power2.out' },
+          scrollTrigger: { trigger: target, start: 'top 94%', once: true },
+        });
+        const title = target.querySelector('h2');
+        const photo = target.querySelector('.discipline-photo-mask');
+        const rule = target.querySelector('.discipline-rule');
+        const number = target.querySelector('.discipline-number');
+        const progress = target.querySelector('.discipline-progress');
+        if (title) timeline.fromTo(title, { clipPath: 'inset(0 0 14% 0)', opacity: .78, y: 8 },
+          { clipPath: 'inset(0)', opacity: 1, y: 0, duration: .64, clearProps: 'transform,opacity,clipPath' }, 0);
+        if (photo) timeline.fromTo(photo, { clipPath: 'inset(0 8% 0 0)', opacity: .8 },
+          { clipPath: 'inset(0)', opacity: 1, duration: .72, clearProps: 'clipPath,opacity' }, 0);
+        if (rule) timeline.fromTo(rule, { scaleX: .3 }, { scaleX: 1, duration: .55, clearProps: 'transform' }, 0);
+        if (number) timeline.fromTo(number, { y: 8, opacity: .7 }, { y: 0, opacity: 1, duration: .48, clearProps: 'transform,opacity' }, .1);
+        if (progress) timeline.fromTo(progress, { strokeDasharray: '1 1', strokeDashoffset: .85 },
+          { strokeDashoffset: 0, duration: .9, clearProps: 'strokeDasharray,strokeDashoffset' }, 0);
+        if (!title && !photo && !rule && !number && !progress) timeline.fromTo(target, { opacity: .85 }, { opacity: 1, duration: .35, clearProps: 'opacity' });
+        animations.set(target, timeline);
+        continue;
+      }
       // Never hide content completely; keep keyboard and anchor navigation usable.
       const tween = gsap.fromTo(target, { y: 14, opacity: .72 }, {
         y: 0, opacity: 1, duration: .65, ease: 'power2.out', clearProps: 'transform,opacity',
@@ -79,6 +101,10 @@ export function initReveal(): void {
   });
 
   media.add('(min-width: 1001px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    const disciplinePhoto = document.querySelector('.discipline-photo-mask picture');
+    if (disciplinePhoto) gsap.fromTo(disciplinePhoto, { y: -6 }, { y: 6, ease: 'none',
+      scrollTrigger: { trigger: '.discipline-photo', start: 'top bottom', end: 'bottom top', scrub: .5 },
+    });
     // The inner illustration moves independently of the reveal mask and hover layer.
     for (const artwork of document.querySelectorAll<HTMLElement>('.experience .experience-artwork:not(.performance) .art-visual')) {
       const graphic = artwork.querySelector('.equipment-study, picture');
