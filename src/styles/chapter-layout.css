@@ -10,8 +10,6 @@ body {
 }
 @media (max-width:700px) {
   :root { --focus-header-space: 67px; }
-  /* With JS disabled the mobile links are laid out in the header itself. */
-  html:not(.navigation-ready) { scroll-padding-top: 140px; }
 }
 main > section[id] {
   min-block-size: var(--chapter-height);

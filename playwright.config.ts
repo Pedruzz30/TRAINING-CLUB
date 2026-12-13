@@ -1,12 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4322;
+const port = Number(process.env.PLAYWRIGHT_PORT ?? 4322);
 const url = `http://127.0.0.1:${port}`;
 export default defineConfig({
   testDir: './tests/e2e',
-  use: { baseURL: url, trace: 'retain-on-failure' },
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: { baseURL: url, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: {
-    command: `npm run preview -- --host 127.0.0.1 --port ${port}`,
+    command: `node ./node_modules/astro/bin/astro.mjs preview --ignore-lock --host 127.0.0.1 --port ${port}`,
     url,
     reuseExistingServer: false,
     timeout: 30000,

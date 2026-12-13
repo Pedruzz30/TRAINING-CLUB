@@ -73,8 +73,9 @@ export function initReveal(): void {
         animations.set(target, timeline);
         continue;
       }
-      // Never hide content completely; keep keyboard and anchor navigation usable.
-      const tween = gsap.fromTo(target, { y: 14, opacity: .72 }, {
+      // Preserve the contrast of dark editorial text on the light chapters.
+      const opacity = target.closest('.evolution-archive, .founder-preview') ? 1 : .72;
+      const tween = gsap.fromTo(target, { y: 14, opacity }, {
         y: 0, opacity: 1, duration: .65, ease: 'power2.out', clearProps: 'transform,opacity',
         scrollTrigger: { trigger: target, start: 'top 92%', once: true },
       });

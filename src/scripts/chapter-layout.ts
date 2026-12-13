@@ -12,6 +12,7 @@ export function initChapterLayout(): void {
     root.dataset.chapterLayout = 'ready';
   };
   measure();
+  alignInitialFragment(header);
   initScrollAssist(header);
   if (typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(measure);
@@ -22,6 +23,28 @@ export function initChapterLayout(): void {
   } else {
     window.addEventListener('resize', measure, { passive: true });
   }
+}
+
+function alignInitialFragment(header: HTMLElement): void {
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const hash = location.hash;
+  const chapter = document.getElementById(hash.slice(1));
+  if (navigation?.type !== 'navigate' || !chapter?.matches('main > section[id]')) return;
+
+  const input = new AbortController();
+  for (const event of ['wheel', 'pointerdown', 'touchstart', 'keydown', 'hashchange', 'pagehide']) {
+    window.addEventListener(event, () => input.abort(), { passive: true, signal: input.signal });
+  }
+  void document.fonts.ready.then(() => requestAnimationFrame(() => {
+    const canAlign = !input.signal.aborted && location.hash === hash;
+    input.abort();
+    if (!canAlign) return;
+    const offset = chapter.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    // Font swaps can move an already-aligned fragment. Only correct a nearby landing.
+    if (Math.abs(offset) > 1 && Math.abs(offset) <= 24) {
+      chapter.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }));
 }
 
 /** Keep native scrolling, then softly correct small offsets after the gesture.
@@ -36,6 +59,7 @@ function initScrollAssist(header: HTMLElement): void {
   let origin: number | null = null;
   let touching = false;
   let moving = false;
+  let previousScroll = window.scrollY;
   const stop = () => {
     window.clearTimeout(timer);
     cancelAnimationFrame(frame);
@@ -89,21 +113,23 @@ function initScrollAssist(header: HTMLElement): void {
     window.clearTimeout(timer);
     if (origin !== null && !touching && !moving) timer = window.setTimeout(settle, 140);
   };
-  const begin = () => {
+  const begin = (position: number) => {
     if (blocked()) { stop(); return; }
     if (moving) stop();
-    origin ??= window.scrollY;
+    origin ??= position;
   };
   window.addEventListener('wheel', event => {
     if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) { stop(); return; }
     if (!event.deltaY) return;
-    begin();
+    // With a passive wheel listener, the compositor can scroll before dispatching
+    // wheel. The last scroll event still gives us the position before the gesture.
+    begin(moving ? window.scrollY : previousScroll);
     queue();
   }, { passive: true });
   window.addEventListener('touchstart', event => {
     stop();
     if (event.touches.length !== 1 || blocked()) return;
-    begin();
+    begin(window.scrollY);
     touching = true;
   }, { passive: true });
   window.addEventListener('touchend', event => {
@@ -112,7 +138,10 @@ function initScrollAssist(header: HTMLElement): void {
     queue();
   }, { passive: true });
   window.addEventListener('touchcancel', stop, { passive: true });
-  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('scroll', () => {
+    previousScroll = window.scrollY;
+    queue();
+  }, { passive: true });
   // Any new interaction wins over the correction. Native links and keyboard
   // navigation stay native; no preventDefault or synthetic wheel events.
   window.addEventListener('pointerdown', event => { if (event.pointerType !== 'touch') stop(); }, { passive: true });

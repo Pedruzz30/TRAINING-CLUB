@@ -196,10 +196,11 @@ test('navigation without JS', async ({ browser }) => {
   }
 });
 
-test('local typography loads without third-party font requests', async ({ page }) => {
+test('local typography loads without third-party font requests', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin;
   const externalFontRequests: string[] = [];
   page.on('request', request => {
-    if (request.resourceType() === 'font' && new URL(request.url()).origin !== 'http://127.0.0.1:4322') {
+    if (request.resourceType() === 'font' && new URL(request.url()).origin !== origin) {
       externalFontRequests.push(request.url());
     }
   });
@@ -799,7 +800,7 @@ test('editorial footer fits the shared canvas and keeps navigation usable', asyn
       expect(href).toMatch(/^#/);
       await expect(page.locator(href!)).toHaveCount(1);
     }
-    await expect(footer.getByRole('link',{name:/Acompanhar Lucas André no Instagram/})).toHaveAttribute('href',/^https:\/\/www\.instagram\.com\//);
+    await expect(footer.getByRole('link',{name:/Instagram Perfil do Lucas André/})).toHaveAttribute('href',/^https:\/\/www\.instagram\.com\//);
     await expect(footer.locator('.closing-credit')).toContainText('SPACE UNDERGROUND');
     const geometry=await footer.evaluate(el=>{
       const wrap=el.querySelector('.closing-wrap')!.getBoundingClientRect();
@@ -837,7 +838,9 @@ test('results preview is correctly placed and never invents a case', async ({ pa
       const photo=el.querySelector('.result-figure')!.getBoundingClientRect();
       const copy=el.querySelector('.result-content')!.getBoundingClientRect();
       const signature=el.querySelector('.results-signature')!.getBoundingClientRect();
-      return {order:el.previousElementSibling?.id==='treinamento' && el.nextElementSibling?.id==='fundador',
+      const chapters = [...el.parentElement!.querySelectorAll(':scope > section[id]')];
+      const index = chapters.indexOf(el);
+      return {order:chapters[index - 1]?.id==='treinamento' && chapters[index + 1]?.id==='fundador',
         stacked:copy.top>=photo.bottom-1,sideBySide:copy.left>=photo.right-1,
         signatureBelow:signature.top>=Math.max(photo.bottom,copy.bottom)-1,
         fits:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1};
