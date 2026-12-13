@@ -438,23 +438,25 @@ body:has(.focus-hero) {
   .focus-hero { --focus-top-padding: 20px; }
   .focus-wrap {
     min-height: 0;
-    grid-template-rows: auto clamp(250px, 92vw, 430px) auto auto;
+    grid-template-rows: auto clamp(300px, 112vw, 780px) auto auto;
   }
 
   .focus-stage {
     --focus-word-width: 100cqw;
+    --focus-mobile-title-height: calc(100cqw * 350 / 920);
+    /* Reserve the full word's own space, then fit the runner above the floor. */
     --focus-runner-height: min(
-      calc(100cqh - var(--focus-ground-inset) - var(--focus-air-gap) - 1px),
-      calc(96cqw * 1312 / 1199)
+      calc(100cqh - var(--focus-ground-inset) - var(--focus-air-gap) - var(--focus-mobile-title-height) - 4px),
+      calc(86cqw * 1312 / 1199)
     );
   }
 
   .focus-word {
-    top: 10%;
-    height: 58%;
+    top: 0;
+    height: var(--focus-mobile-title-height);
   }
 
-  .focus-athlete { left: 52%; }
+  .focus-athlete { left: 53%; }
   .focus-background { object-position: 59% bottom; }
   .focus-caption { grid-template-columns: minmax(0, 1fr); }
   .focus-actions .btn { gap: 12px; padding-inline: 11px; }

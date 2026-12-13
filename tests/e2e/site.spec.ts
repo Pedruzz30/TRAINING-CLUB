@@ -281,12 +281,14 @@ test('FOCO uses independent artwork and text layers, without video', async ({ pa
       const caption = bounds('.focus-caption');
       return {
         textFits: text.left >= stage.left - 1 && text.right <= stage.right + 1,
-        overlaps: athlete.left < text.right && athlete.right > text.left && athlete.top < text.bottom && athlete.bottom > text.top,
+        artworkRelationship: innerWidth <= 700
+          ? athlete.top >= text.bottom + 3
+          : athlete.left < text.right && athlete.right > text.left && athlete.top < text.bottom && athlete.bottom > text.top,
         captionBelow: caption.top >= stage.bottom - 1,
         aboveText: Number(getComputedStyle(document.querySelector('.focus-athlete')!).zIndex) > Number(getComputedStyle(document.querySelector('.focus-word')!).zIndex),
       };
     });
-    expect(geometry).toEqual({ textFits: true, overlaps: true, captionBelow: true, aboveText: true });
+    expect(geometry).toEqual({ textFits: true, artworkRelationship: true, captionBelow: true, aboveText: true });
     expect(await runner.evaluate((el: HTMLImageElement) => {
       const canvas = document.createElement('canvas');
       canvas.width = 1;
@@ -449,7 +451,9 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
         wordRemainsMonumental: innerWidth <= 700 ? glyphWidth / stage.width >= .8 : glyphWidth / stage.width >= .58 && glyphWidth / stage.width <= .82,
         runnerFits: inside(originX + left * scale, originY + top * scale) &&
           inside(originX + right * scale, originY + bottom * scale),
-        runnerRemainsProminent: (bottom - top) * scale / stage.height >= .7,
+        // Mobile reserves a separate title row; desktop retains the original overlap contract.
+        runnerRemainsProminent: (bottom - top) * scale / stage.height >= (innerWidth <= 700 ? .60 : .7),
+        mobileGlyphsUncovered: innerWidth > 700 || Math.max(...glyphCorners.map(p => p.y)) <= originY + top * scale,
         hasTransparentEdges: left > 0 && right < canvas.width,
       };
     });
@@ -464,6 +468,7 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
       wordRemainsMonumental: true,
       runnerFits: true,
       runnerRemainsProminent: true,
+      mobileGlyphsUncovered: true,
       hasTransparentEdges: true,
     });
   }
