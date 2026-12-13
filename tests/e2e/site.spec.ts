@@ -781,3 +781,40 @@ test('founder preview reserves a portrait without inventing a biography or recor
     expect(width<=700?geometry.stacked:geometry.sideBySide).toBe(true);
   }
 });
+
+test('editorial footer fits the shared canvas and keeps navigation usable', async ({ page }, info) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const sizes=info.project.name==='desktop' ? [[768,1024],[1366,625],[1920,1080],[2560,1440]] : [[320,568],[390,844],[430,932]];
+  for(const [width,height] of sizes) {
+    await page.setViewportSize({width,height});
+    await page.goto('/');
+    await page.evaluate(()=>document.fonts.ready);
+    const footer=page.getByRole('contentinfo',{name:'Rodapé da LUCAND'});
+    await expect(footer.locator('.closing-headline')).toHaveText(/A evolução\s*é sua\./i);
+    await expect(footer.getByRole('navigation')).toBeVisible();
+    const links=footer.getByRole('navigation').getByRole('link');
+    await expect(links).toHaveCount(5);
+    for (const link of await links.all()) {
+      const href=await link.getAttribute('href');
+      expect(href).toMatch(/^#/);
+      await expect(page.locator(href!)).toHaveCount(1);
+    }
+    await expect(footer.getByRole('link',{name:/Acompanhar Lucas André no Instagram/})).toHaveAttribute('href',/^https:\/\/www\.instagram\.com\//);
+    await expect(footer.locator('.closing-credit')).toContainText('SPACE UNDERGROUND');
+    const geometry=await footer.evaluate(el=>{
+      const wrap=el.querySelector('.closing-wrap')!.getBoundingClientRect();
+      const hero=document.querySelector('.focus-wrap')!;
+      const b=hero.getBoundingClientRect(),s=getComputedStyle(hero);
+      const art=el.querySelector('.closing-brand-art')!.getBoundingClientRect();
+      return {aligned:Math.abs(wrap.left-b.left-parseFloat(s.paddingLeft))<2 && Math.abs(wrap.right-b.right+parseFloat(s.paddingRight))<2,
+        artFits:art.left>=wrap.left-1 && art.right<=wrap.right+1,
+        pageFits:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1};
+    });
+    expect(geometry,JSON.stringify({width,height,...geometry})).toEqual({aligned:true,artFits:true,pageFits:true});
+    await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+    await expect(footer.locator('.closing-credit')).toBeInViewport();
+    await footer.getByRole('link',{name:'Voltar ao topo'}).click();
+    await expect(page).toHaveURL(/#inicio$/);
+    await expect.poll(()=>page.evaluate(()=>Math.abs(document.querySelector('#inicio')!.getBoundingClientRect().top-document.querySelector('.nav')!.getBoundingClientRect().bottom))).toBeLessThan(3);
+  }
+});
