@@ -1,14 +1,16 @@
+/** Expressive motion; small interface feedback stays deliberately restrained. */
 export const motion = {
-  duration: { detail: .24, text: .46, reveal: .66, image: .78, cinema: .98 },
-  ease: { arrive: 'power3.out', photo: 'power2.inOut', draw: 'power2.out' },
-  stagger: { detail: .045, line: .085, group: .12 },
-  distance: { compact: 6, tablet: 9, standard: 12, deep: 18 },
-  parallax: { photoPercent: 1.05, mark: 12, title: 15, backdrop: 18, scrub: .55 },
+  duration: { detail: .24, text: .62, reveal: .94, image: 1.12, cinema: 1.38 },
+  ease: { arrive: 'power3.out', photo: 'power3.inOut', draw: 'power2.out' },
+  stagger: { detail: .065, line: .14, group: .18 },
+  distance: { compact: 14, tablet: 22, standard: 38, deep: 68 },
+  parallax: { photoPercent: 3.25, mark: 36, title: 48, backdrop: 42, scrub: .65 },
   mask: {
     textOpen: 'inset(-5% -3% -10%)',
-    textBottom: 'inset(-5% -3% 27%)',
+    textBottom: 'inset(-5% -3% 64%)',
+    textCompact: 'inset(-5% -3% 38%)',
     imageOpen: 'inset(0%)',
-    imageStart: 'inset(0 32% 0 0)',
-    imageReverse: 'inset(0 0 0 25%)',
+    imageStart: 'inset(0 76% 0 0)',
+    imageReverse: 'inset(0 0 0 72%)',
   },
 };

@@ -58,7 +58,7 @@ export function initReveal(): void {
           add(timeline);
         });
       }
-    }, { rootMargin: '0px 0px 4% 0px' }) : undefined;
+    }, { rootMargin: '0px 0px -7% 0px' }) : undefined;
 
     const fragment = document.getElementById(initialHash.slice(1));
     for (const [id, arrange] of Object.entries(chapters)) {
@@ -117,11 +117,18 @@ export function initReveal(): void {
     )) {
       const photo = frame.querySelector('img, .equipment-study');
       if (!photo) continue;
-      gsap.fromTo(photo, { yPercent: -motion.parallax.photoPercent, scale: 1.024 }, {
+      gsap.fromTo(photo, { yPercent: -motion.parallax.photoPercent, scale: 1.08 }, {
         yPercent: motion.parallax.photoPercent, scale: 1.024, ease: 'none',
         scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: motion.parallax.scrub },
       });
     }
+    // The conceptual progress illustration follows the user's scroll in both
+    // directions. No readable text or clickable target depends on scrub.
+    const graph = document.querySelector('.discipline-progress');
+    if (graph) gsap.fromTo(graph, { strokeDasharray: '1 1', strokeDashoffset: 1 }, {
+      strokeDashoffset: 0, ease: 'none',
+      scrollTrigger: { trigger: graph, start: 'top 94%', end: 'top 58%', scrub: motion.parallax.scrub },
+    });
     const mark = document.querySelector('#contato .huge-mark');
     if (mark) gsap.fromTo(mark, { y: -motion.parallax.mark }, {
       y: motion.parallax.mark, ease: 'none',

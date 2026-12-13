@@ -44,7 +44,7 @@ export const chapters: Record<string, (beat: Chapter, wide: boolean, travel: num
     });
     beat('.discipline-conclusion', (tl, $) => {
       text(tl, $('h3'), travel);
-      tl.fromTo($('.discipline-progress'), { strokeDasharray: '1 1', strokeDashoffset: .95 }, {
+      if (!wide || !matchMedia('(pointer: fine)').matches) tl.fromTo($('.discipline-progress'), { strokeDasharray: '1 1', strokeDashoffset: .95 }, {
         strokeDashoffset: 0, duration: motion.duration.cinema, clearProps: 'strokeDasharray,strokeDashoffset',
       }, .12);
     });
@@ -69,22 +69,22 @@ export const chapters: Record<string, (beat: Chapter, wide: boolean, travel: num
       rise(tl, $('figcaption'), travel / 2, .25);
     });
     beat('.founder-profile', (tl, $) => {
-      text(tl, $('.founder-name-line, h2 em'), travel);
-      rise(tl, $('.founder-role, .founder-story p, .founder-contact svg'), travel / 2, .2);
+      text(tl, $('.founder-name-line, h2 em'), travel * .75);
+      rise(tl, $('.founder-role, .founder-story p, .founder-contact svg'), travel / 3, .2);
     });
   },
   contato(beat, _wide, travel) {
     beat('.chapter-line', (tl, $) => rise(tl, $('span'), travel / 2));
-    beat('.manifesto-title', (tl, $) => text(tl, $('.manifesto-line'), travel));
+    beat('.manifesto-title', (tl, $) => text(tl, $('.manifesto-line'), travel * 1.2));
     beat('.manifesto-bottom', (tl, $) => rise(tl, $('p, svg'), travel, .06));
   },
   informacoes(beat, _wide, travel) {
     beat('.chapter-line', (tl, $) => rise(tl, $('span'), travel / 2));
     beat('.faq-copy', (tl, $) => {
-      text(tl, $('h2'), travel);
-      rise(tl, $('p'), travel / 2, .16);
+      text(tl, $('h2'), travel * .45);
+      rise(tl, $('p'), travel / 3, .16);
     });
-    beat('.faq-list', (tl, $) => rise(tl, $('.faq-number, .faq-question'), travel / 2, 0, motion.stagger.detail));
+    beat('.faq-list', (tl, $) => rise(tl, $('.faq-number, .faq-question'), travel / 3, 0, motion.stagger.detail));
   },
   rodape(beat, wide, travel) {
     beat('.closing-masthead', (tl, $) => rise(tl, $('.closing-edition, :scope > span:last-child'), travel / 2));
@@ -93,14 +93,14 @@ export const chapters: Record<string, (beat: Chapter, wide: boolean, travel: num
       rise(tl, $('.closing-description, .closing-social .closing-arrow'), travel / 2, .2);
     });
     beat('.closing-nav', (tl, $) => rise(tl, $('li span'), travel / 2, .06));
-    beat('.closing-signature', (tl, $) => {
+    beat('.closing-signature', (tl, $) => rise(tl, $('.closing-signature-meta > span'), travel / 2));
+    beat('.closing-brand-art', (tl, $) => {
       tl.fromTo($('.closing-word'), {
-        clipPath: wide ? 'inset(49% -2% -3%)' : 'inset(31% -2% -3%)',
+        clipPath: wide ? 'inset(84% -2% -3%)' : 'inset(53% -2% -3%)',
       }, {
         clipPath: motion.mask.textOpen, duration: motion.duration.cinema, clearProps: 'clipPath',
-      }, .055);
-      rise(tl, $('.closing-signature-meta > span'), travel / 2, 0);
-      rise(tl, $('.closing-emblem'), travel, .24);
+      }, 0);
+      rise(tl, $('.closing-emblem'), travel * 1.25, .38);
     });
     beat('.closing-bottom', (tl, $) => rise(tl, $('.closing-credit > *'), travel / 2, .08));
   },
@@ -111,7 +111,7 @@ function rise(tl: gsap.core.Timeline, targets: Element[], y: number, at = 0, sta
 }
 
 function text(tl: gsap.core.Timeline, targets: Element[], y: number): void {
-  tl.fromTo(targets, { y, clipPath: motion.mask.textBottom }, {
+  tl.fromTo(targets, { y, clipPath: y >= 24 ? motion.mask.textBottom : motion.mask.textCompact }, {
     y: 0, clipPath: motion.mask.textOpen,
     duration: motion.duration.reveal, stagger: motion.stagger.line, clearProps: 'transform,clipPath',
   }, 0);
@@ -119,13 +119,13 @@ function text(tl: gsap.core.Timeline, targets: Element[], y: number): void {
 
 function picture(tl: gsap.core.Timeline, frames: Element[], photos: Element[], wide: boolean, reverse = false): void {
   if (!frames.length) return;
-  const clipPath = wide ? reverse ? motion.mask.imageReverse : motion.mask.imageStart : 'inset(0 13% 0 0)';
+  const clipPath = wide ? reverse ? motion.mask.imageReverse : motion.mask.imageStart : 'inset(0 30% 0 0)';
   tl.fromTo(frames, { clipPath }, {
     clipPath: motion.mask.imageOpen, duration: motion.duration.image, ease: motion.ease.photo,
     stagger: motion.stagger.group, clearProps: 'clipPath',
   }, 0);
   if (wide && photos.length) {
-    tl.fromTo(photos, { scale: 1.055 }, {
+    tl.fromTo(photos, { scale: 1.12 }, {
       scale: 1, duration: motion.duration.image, stagger: motion.stagger.group, clearProps: 'transform',
     }, 0);
   }

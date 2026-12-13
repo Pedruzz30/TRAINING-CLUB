@@ -148,3 +148,21 @@ test('rapid archive navigation keeps one accessible case and clears outgoing ima
   await expect(cases.first()).toHaveAccessibleName('Fixture 2');
   await expect(archive.locator('.result-outgoing, [data-active]')).toHaveCount(0);
 });
+
+test('expressive desktop motion deepens the scene while reduced motion restores it', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'Desktop continuous motion profile');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#inicio');
+  await page.evaluate(() => document.fonts.ready);
+  const word = page.locator('.focus-word');
+  const offset = () => word.evaluate(el => new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
+  await page.evaluate(() => {
+    const hero = document.getElementById('inicio')!;
+    window.scrollTo({ top: hero.offsetTop + hero.offsetHeight * .82, behavior: 'instant' });
+  });
+  await expect.poll(offset).toBeLessThan(-25);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(word).toHaveCSS('transform', 'none');
+  await expect(word).toHaveCSS('clip-path', 'none');
+});
