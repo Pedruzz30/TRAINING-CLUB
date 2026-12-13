@@ -57,15 +57,16 @@ test('Closing Edition reveals its word and the return control keeps its hitbox',
     observer.observe(document, { subtree: true, attributeFilter: ['style'] });
   });
   await page.goto('/#informacoes');
+  await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await expect(page.locator('html')).toHaveAttribute('data-footer-mask-observed', 'true');
   const footer = page.getByRole('contentinfo');
   await expect(footer.locator('.closing-word')).toHaveCSS('clip-path', 'none');
   const top = footer.getByRole('link', { name: 'Voltar ao topo' });
-  await top.scrollIntoViewIfNeeded();
+  await top.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
   if (await page.evaluate(() => matchMedia('(any-hover:hover) and (any-pointer:fine)').matches)) {
     const box = (await top.boundingBox())!;
-    await page.mouse.move(box.x + box.width * .65, box.y + box.height * .25);
+    await top.hover({ position: { x: box.width * .65, y: box.height * .25 } });
     await expect(top).toHaveAttribute('data-magnetic-active', '');
     const offset = () => top.locator('svg').evaluate(el => {
       const matrix = new DOMMatrixReadOnly(getComputedStyle(el).transform);
