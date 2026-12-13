@@ -562,3 +562,16 @@ body:has(.focus-hero) {
     transition-duration:var(--duration-fast),var(--duration-fast),var(--motion-pointer);
   }
 }
+
+
+/* Hero artwork starts intact and softly lit, including on a top-page reload.
+   The GSAP intro takes over this exact pose. No JS, deep links, reduced
+   motion and an expired staging deadline retain the normal composition. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hero-pending] .focus-word { opacity: .38; }
+  html[data-hero-pending] .runner-artwork { transform: translateX(-10px); opacity: .3; }
+  html[data-hero-pending] .focus-floor-shadow { opacity: .3; }
+  @media (min-width: 1001px) {
+    html[data-hero-pending] .runner-artwork { transform: translateX(-28px); }
+  }
+}
