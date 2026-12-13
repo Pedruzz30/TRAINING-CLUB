@@ -606,5 +606,10 @@ test('experience stays accessible without JavaScript', async ({ browser, baseURL
 test('hero transitions directly into academy experience without the pillars strip', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.editorial-index')).toHaveCount(0);
-  await expect(page.locator('#inicio + #essencia')).toHaveCount(1);
+  // Astro can emit a non-rendered script between adjacent sections.
+  expect(await page.locator('#inicio').evaluate(el => {
+    let next = el.nextElementSibling;
+    while (next?.matches('script,style,template')) next = next.nextElementSibling;
+    return next?.id;
+  })).toBe('essencia');
 });

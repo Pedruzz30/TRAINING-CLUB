@@ -16,7 +16,6 @@ import { experienceMedia } from '../../data/experience';
           <p>Cada repetição, cada desafio e cada conquista fazem parte da construção da sua melhor versão.</p>
           <a class="btn experience-cta" href="#treinamento">Nossa filosofia <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
-        <svg class="experience-motif" viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M39 10H54L18 74H3ZM60 10H75L39 74H24Z" fill="none" stroke="currentColor" stroke-width=".6"/></svg>
       </div>
       <figure class="experience-environment reveal">
         <ExperienceArtwork kind="environment" {...experienceMedia.environment} />
@@ -73,7 +72,6 @@ import { experienceMedia } from '../../data/experience';
   .experience-cta { color:var(--ivory); background:var(--ivy); border-color:var(--ivy); max-width:100%; min-height:44px; padding:11px 16px; gap:clamp(14px,3vw,30px); }
   .experience-cta:hover { color:var(--ivory); background:var(--forest); border-color:var(--forest); }
   .experience-cta:focus-visible { outline-color:var(--ivy); }
-  .experience-motif { display:none; position:absolute; z-index:-1; width:30%; max-width:150px; right:-2%; bottom:-6px; color:var(--olive); opacity:.24; pointer-events:none; }
   .experience figure { margin:0; min-width:0; }
   .experience-caption { display:flex; justify-content:flex-end; padding-top:6px; color:#526343; text-align:right; }
   .experience-stories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,3vw,32px); margin-top:28px; align-items:start; }
@@ -98,7 +96,7 @@ import { experienceMedia } from '../../data/experience';
       width:min(89vw, calc(var(--experience-available) * 2.3), 1920px);
       padding-inline:0; display:grid; grid-template-rows:auto auto auto auto;
       min-block-size:calc(var(--experience-available) - 2 * var(--experience-pad));
-      align-content:space-between; gap:clamp(8px,1.4svh,20px);
+      align-content:space-between; gap:clamp(8px,1.1svh,16px);
     }
     .experience-chapter { padding-bottom:clamp(7px,1.25svh,18px); }
     .experience-main { grid-template-columns:minmax(0,.43fr) minmax(0,.57fr); gap:clamp(22px,4cqw,70px); margin-top:0; align-items:center; }
@@ -106,12 +104,11 @@ import { experienceMedia } from '../../data/experience';
     .experience-copy { margin-top:clamp(9px,1.3svh,20px); }
     .experience-copy p { margin-bottom:clamp(10px,1.6svh,20px); font-size:clamp(.8125rem,1.32cqw,1.125rem); line-height:1.45; max-width:34ch; }
     .experience-cta { padding:9px clamp(14px,1.6cqw,24px); gap:clamp(15px,2cqw,30px); min-height:44px; }
-    .experience-motif { display:block; }
     .experience .experience-environment :global(.experience-artwork) {
       aspect-ratio:auto; block-size:min(24cqw,calc(var(--experience-available)*.42));
     }
     .experience-caption { padding-top:4px; font-size:clamp(9px,.75cqw,12px); }
-    .experience-stories { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,2.5cqw,42px); margin-top:0; align-items:center; }
+    .experience-stories { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(18px,2.5cqw,42px); margin-top:clamp(12px,2svh,24px); align-items:center; }
     .experience-story { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:clamp(12px,1.6cqw,28px); align-items:center; }
     .experience-story :global(.experience-artwork) { aspect-ratio:auto; block-size:min(17.5cqw,calc(var(--experience-available)*.29)); }
     .experience-story h3 { font-size:clamp(29px,min(4.25cqw,7.2svh),78px); letter-spacing:-.035em; }
@@ -121,6 +118,22 @@ import { experienceMedia } from '../../data/experience';
     .experience-footer { margin-top:0; padding-top:clamp(7px,1.15svh,16px); }
     .experience-brand svg { width:clamp(32px,3cqw,58px); }
     .experience-footer p { text-align:right; font-size:clamp(10px,.8cqw,12px); margin-top:2px; }
+  }
+  /* Low browser viewports: recover space from secondary framing and
+     margins, never from the primary photograph or by clipping the section. */
+  @media(min-width:1001px) and (min-height:500px) and (max-height:760px) {
+    .experience { --experience-pad:clamp(9px,1.5svh,12px); }
+    .experience-wrap { gap:6px; }
+    .experience-chapter { padding-bottom:6px; }
+    .experience-stories { margin-top:8px; }
+    .experience-story :global(.experience-artwork) { block-size:min(17.5cqw,calc(var(--experience-available)*.26)); }
+    .experience .experience-heading h2 { font-size:clamp(34px,min(5.4cqw,9.6svh),108px); }
+    .experience-copy { margin-top:8px; }
+    .experience-copy p { margin-bottom:9px; }
+    .experience-footer { padding-top:6px; }
+  }
+  @media(min-width:1001px) and (min-height:850px) {
+    .experience-stories { margin-top:clamp(24px,2.7svh,32px); }
   }
   @media(max-width:600px) {
     .experience-stories { grid-template-columns:minmax(0,1fr); gap:32px; }

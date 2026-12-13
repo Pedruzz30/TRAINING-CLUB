@@ -29,3 +29,6 @@ The experience visual test captures desktop and mobile screenshots and checks bo
 - Photo frames on desktop intentionally crop the portrait strength master into a landscape editorial crop, keeping the face and dumbbell in view. Mobile retains its larger portrait crop and natural vertical flow.
 - The section uses a minimum height, not fixed height or hidden overflow, so enlarged text and very small viewports can expand instead of clipping content. No scroll snapping or forced scroll.
 - All copy and conceptual image disclosures remain visible, with the compact footer and original anchor links preserved. Hero and navigation files are unchanged.
+
+## Final editorial refinements
+Removed the redundant outline motif beside the heading; retained the footer signature. The primary photo keeps its existing frame and color treatment. The performance photo is top-aligned and no longer uses vertical parallax, to protect the athlete's head in compact landscape crops. Wide/tall viewports get a larger inter-row gap; shorter desktop windows use compact spacing and a smaller secondary image frame to preserve the one-viewport goal without clipping. Browser regression checks include mobile reading order, contrast of text and labels (against their nominal solid background), focusable CTA dimensions and the direct Hero-to-experience transition.

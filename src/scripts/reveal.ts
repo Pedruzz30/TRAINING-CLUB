@@ -45,7 +45,7 @@ export function initReveal(): void {
         if (rule) timeline.fromTo(rule, { scaleX: .2 }, { scaleX: 1, duration: .7, clearProps: 'transform' }, 0);
         if (artwork) timeline.fromTo(artwork, { clipPath: 'inset(0 9% 0 0)', opacity: .75 },
           { clipPath: 'inset(0)', opacity: 1, duration: .8, clearProps: 'clipPath,opacity' }, target.classList.contains('experience-performance') ? .12 : 0);
-        const details = target.querySelectorAll('.intro-copy, .experience-caption, .story-heading, .experience-story p, .experience-signature');
+        const details = target.querySelectorAll('.experience-copy, .experience-caption, .story-heading, .experience-story p, .experience-signature');
         if (details.length) timeline.fromTo(details, { y: 8, opacity: .8 },
           { y: 0, opacity: 1, duration: .45, stagger: .06, clearProps: 'transform,opacity' }, .15);
         animations.set(target, timeline);
@@ -80,7 +80,7 @@ export function initReveal(): void {
 
   media.add('(min-width: 1001px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
     // The inner illustration moves independently of the reveal mask and hover layer.
-    for (const artwork of document.querySelectorAll<HTMLElement>('.experience .art-visual')) {
+    for (const artwork of document.querySelectorAll<HTMLElement>('.experience .experience-artwork:not(.performance) .art-visual')) {
       const graphic = artwork.querySelector('.equipment-study, picture');
       if (!graphic) continue;
       gsap.fromTo(graphic, { y: -6 }, { y: 6, ease: 'none',
