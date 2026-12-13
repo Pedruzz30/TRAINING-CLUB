@@ -705,7 +705,7 @@ test('chapters share the FOCO canvas and available viewport height', async ({ pa
       });
     });
     for (const m of metrics) {
-      expect(m.aligned,JSON.stringify({width,height,...m})).toBe(true);
+      expect(m.aligned,JSON.stringify({width,viewportHeight:height,...m})).toBe(true);
       expect(m.height,JSON.stringify(m)).toBeGreaterThanOrEqual(m.available-2);
       if(width>=1001 && height>=600 && ['inicio','essencia','treinamento'].includes(m.id)) expect(m.height,JSON.stringify(m)).toBeLessThanOrEqual(m.available+64);
     }
@@ -713,24 +713,49 @@ test('chapters share the FOCO canvas and available viewport height', async ({ pa
   }
 });
 
-test('native section assist aligns anchors below header and respects reduced motion', async ({ page }) => {
+test('soft section assist eases both directions and respects native navigation', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Mouse wheel interaction');
+  await page.setViewportSize({width:1366,height:768});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/');
   const root=page.locator('html');
-  await expect(root).toHaveAttribute('data-chapter-layout','ready');
-  await expect(root).toHaveCSS('scroll-snap-type','y proximity');
-  await expect(page.locator('#treinamento')).toHaveCSS('scroll-snap-stop','normal');
+  await expect(root).toHaveAttribute('data-scroll-assist','soft');
+  await expect(root).toHaveCSS('scroll-snap-type','none');
   await page.locator('.focus-actions .btn').click();
   await expect(page).toHaveURL(/#essencia$/);
+  const distance=()=>page.evaluate(()=>document.querySelector('#treinamento')!.getBoundingClientRect().top-document.querySelector('.nav')!.getBoundingClientRect().bottom);
   await expect.poll(()=>page.evaluate(()=>Math.abs(document.querySelector('#essencia')!.getBoundingClientRect().top-document.querySelector('.nav')!.getBoundingClientRect().bottom))).toBeLessThan(3);
-  await page.evaluate(()=>{
-    const section=document.querySelector('#treinamento')!;
-    const header=document.querySelector('.nav')!.getBoundingClientRect().height;
-    window.scrollTo({top:scrollY+section.getBoundingClientRect().top-header-16,behavior:'instant'});
-  });
-  await expect.poll(()=>page.evaluate(()=>Math.abs(document.querySelector('#treinamento')!.getBoundingClientRect().top-document.querySelector('.nav')!.getBoundingClientRect().bottom))).toBeLessThan(3);
+  for (const direction of [1,-1]) {
+    await page.evaluate(dir=>{
+      const section=document.querySelector('#treinamento')!;
+      const header=document.querySelector('.nav')!.getBoundingClientRect().height;
+      window.scrollTo({top:scrollY+section.getBoundingClientRect().top-header-dir*180,behavior:'instant'});
+    },direction);
+    await expect.poll(async()=>Math.abs(await distance()-direction*180)).toBeLessThan(3);
+    await page.mouse.move(680,450);
+    await page.mouse.wheel(0,direction*120);
+    await expect(root).toHaveAttribute('data-scroll-settling','true');
+    await expect.poll(async()=>Math.abs(await distance())).toBeLessThan(3);
+    await expect(root).not.toHaveAttribute('data-scroll-settling','true');
+  }
+  // Leaving an aligned chapter must not snap back to it.
+  await page.mouse.wheel(0,40);
+  await expect.poll(async()=>await distance()).toBeLessThan(-25);
+  await page.waitForTimeout(600);
+  expect(await distance()).toBeLessThan(-25);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await expect(root).toHaveCSS('scroll-snap-type','none');
+  await expect(root).not.toHaveAttribute('data-scroll-assist','soft');
   await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
   await expect.poll(()=>page.evaluate(()=>Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY))).toBeLessThan(3);
+});
+
+test('soft assist configuration is available on mobile and disabled for reduced motion', async ({ page }) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const root=page.locator('html');
+  await expect(root).toHaveAttribute('data-scroll-assist','soft');
+  await expect(root).toHaveCSS('scroll-snap-type','none');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(root).not.toHaveAttribute('data-scroll-assist','soft');
 });

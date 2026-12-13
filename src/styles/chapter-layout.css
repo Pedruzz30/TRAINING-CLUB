@@ -15,8 +15,6 @@ body {
 }
 main > section[id] {
   min-block-size: var(--chapter-height);
-  scroll-snap-align: start;
-  scroll-snap-stop: normal;
 }
 /* The footer is not a slide; the end of the page remains freely reachable. */
 main > section[id] > .wrap:not(.focus-wrap) {
@@ -24,13 +22,11 @@ main > section[id] > .wrap:not(.focus-wrap) {
   max-width: 100%;
   padding-inline: 0;
 }
-/* Native proximity snapping assists only near chapter boundaries.
-   It is never mandatory and never intercepts scrolling, keyboard or touch. */
-@media (prefers-reduced-motion:no-preference) {
-  html[data-chapter-layout="ready"] { scroll-snap-type: y proximity; }
-}
+/* The browser scrolls normally; the optional JS assist only eases the final
+   small correction. Disable native snapping so it cannot fight that motion. */
+html { scroll-snap-type: none; }
 @media (prefers-reduced-motion:reduce) {
-  html { scroll-snap-type: none; scroll-behavior: auto; }
+  html { scroll-behavior: auto; }
 }
 /* Preserve the existing Hero artwork scale. Fill any remaining frame space
    without resizing or cropping the word / runner layers. */
