@@ -15,6 +15,7 @@ test('experience visual contract and media budget', async ({ page }, info) => {
     for (const panel of await panels.all()) {
       const state = await panel.getAttribute('data-asset-state');
       await panel.scrollIntoViewIfNeeded();
+      expect(state, 'Committed photography must replace the placeholder').toBe('concept');
       if (state === 'concept') {
         const img = panel.locator('img');
         await expect(img).toHaveAttribute('loading', 'lazy');
@@ -23,6 +24,16 @@ test('experience visual contract and media budget', async ({ page }, info) => {
           await node.decode();
           if (!node.naturalWidth || !node.naturalHeight) throw Error('Invalid image');
         });
+        const kind = await panel.getAttribute('data-experience-artwork');
+        const expectedRatio = kind === 'environment' ? 16/9 : kind === 'strength' ? 3/4 : 4/3;
+        const photo = await img.evaluate((node: HTMLImageElement) => ({
+          aspect: node.naturalWidth / node.naturalHeight,
+          path: new URL(node.currentSrc).pathname,
+          fit: getComputedStyle(node).objectFit,
+        }));
+        expect(Math.abs(photo.aspect - expectedRatio), kind ?? '').toBeLessThan(.035);
+        expect(photo.path).toMatch(/\.(avif|webp)$/);
+        expect(photo.fit).toBe('cover');
         await expect(panel.locator('.art-credit')).toBeVisible();
         await expect(panel.locator('source[type="image/avif"]')).toHaveCount(1);
         await expect(panel.locator('source[type="image/webp"]')).toHaveCount(1);
@@ -51,7 +62,7 @@ test('experience visual contract and media budget', async ({ page }, info) => {
     expect(metrics.overflow).toBeLessThanOrEqual(1);
     expect(metrics.external).toBe(false);
     expect(metrics.transfer).toBeLessThanOrEqual(450 * 1024);
-    if (process.env.EXPERIENCE_FIXTURES === '1') expect(metrics.photoCount).toBe(3);
+    expect(metrics.photoCount).toBe(3);
     await section.screenshot({ path: info.outputPath(`experience-${width}x${height}.png`), animations: 'disabled' });
   }
   expect(errors).toEqual([]);
