@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets';
+import campaign from '../../../assets/campaign.webp';
+---
+<section class="philosophy section editorial-training" id="treinamento">
+  <div class="wrap">
+    <div class="chapter-line reveal"><span class="eyebrow muted">02 / Filosofia de treinamento</span><span class="micro muted">O MÉTODO / 01—03</span></div>
+    <div class="section-head reveal"><h2 class="display">Construa sua<br><span class="accent-text">melhor versão.</span></h2><p>Três pilares que orientam o conceito LUCAND. Um jeito de pensar o movimento, independentemente do seu ponto de partida.</p></div>
+    <div class="train-grid editorial-grid">
+      <article class="train-card training-strength reveal">
+        <div class="micro"><span>01 / STRENGTH</span><span>FORÇA</span></div>
+        <div class="training-panel"><svg class="training-graphic" viewBox="0 0 400 280" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><g transform="rotate(-28 200 140)"><rect x="50" y="86" width="44" height="108"/><rect x="98" y="60" width="48" height="160"/><rect x="146" y="127" width="108" height="26"/><rect x="254" y="60" width="48" height="160"/><rect x="306" y="86" width="44" height="108"/><path d="M122 60v160m156-160v160"/></g><circle cx="200" cy="140" r="130" stroke-dasharray="3 9"/></svg></div>
+        <h3>Força.</h3><p>Construa uma base sólida. Desenvolva seu potencial com consistência.</p>
+      </article>
+      <article class="train-card training-endurance reveal">
+        <div class="micro"><span>02 / ENDURANCE</span><span>IMAGEM CONCEITUAL</span></div>
+        <div class="training-panel"><Picture src={campaign} formats={['avif','webp']} widths={[640,960]} sizes="(max-width: 700px) 90vw, 44vw" alt="" loading="lazy" class="training-photo" /></div>
+        <h3>Resistência.</h3><p>Encontre o seu ritmo. Descubra o que você é capaz de sustentar.</p>
+      </article>
+      <article class="train-card training-consistency reveal">
+        <div class="micro"><span>03 / CONSISTENCY</span><span>PROCESSO</span></div>
+        <div class="consistency-copy"><h3>Constância.</h3><p>Pequenos esforços repetidos. Grandes mudanças construídas ao longo do tempo.</p></div>
+        <svg class="progress-art" viewBox="0 0 360 100" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 96h356M2 73h356M2 49h356M2 25h356" opacity=".3" stroke-dasharray="3 6"/><path d="M2 91 55 78 103 83 154 52 208 57 264 28 355 4" stroke-width="3"/><path d="M336 4h19v19"/></svg>
+      </article>
+    </div>
+    <p class="train-note">Os pilares acima representam a filosofia proposta da marca. Modalidades e serviços serão confirmados antes da inauguração.</p>
+  </div>
+</section>

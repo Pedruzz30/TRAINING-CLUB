@@ -1,0 +1,28 @@
+:root {
+  --ivy:#151c17;
+  --forest:#263c30;
+  --olive:#626d50;
+  --sage:#b6bda0;
+  --ivory:#e8e2d3;
+  --charcoal:#292b28;
+  --line:#ffffff26;
+  --muted:#b7b9ab;
+  --max:1440px;
+  --pad:clamp(22px,5.5vw,86px);
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Manrope Variable', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --section-space: clamp(72px, 10vw, 148px);
+  --control-height: 54px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --duration-fast: 180ms;
+  --duration-normal: 320ms;
+  --focus-ring: #d3d9b8;
+  --text-on-light: #151c17;
+}
