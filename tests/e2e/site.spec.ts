@@ -164,7 +164,7 @@ test('reduced motion', async ({ page }) => {
 
   await page.goto('/');
 
-  await expect(page.locator('.intro-grid'))
+  await expect(page.locator('.experience-title-line').first())
     .toHaveCSS('opacity', '1');
 });
 
@@ -226,7 +226,7 @@ test('GSAP activates, reveals sections and respects a live reduced-motion change
   await page.goto('/');
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-motion', 'active');
-  const intro = page.locator('.intro-grid');
+  const intro = page.locator('.experience-title-line').first();
   await intro.scrollIntoViewIfNeeded();
   await expect(intro).toHaveCSS('opacity', '1');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -601,4 +601,10 @@ test('experience stays accessible without JavaScript', async ({ browser, baseURL
     await page.getByRole('link', { name: 'Nossa filosofia' }).click();
     await expect(page).toHaveURL(/#treinamento$/);
   } finally { await context.close(); }
+});
+
+test('hero transitions directly into academy experience without the pillars strip', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.editorial-index')).toHaveCount(0);
+  await expect(page.locator('#inicio + #essencia')).toHaveCount(1);
 });
