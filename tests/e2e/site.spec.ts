@@ -539,3 +539,61 @@ test('academy experience presents three conceptual panels with responsive layout
     expect(width <= 600 ? layout.stacked : layout.sideBySide).toBe(true);
   }
 });
+
+test('academy editorial uses unequal image proportions and accessible controls', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 768, 1024, 1440, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#essencia');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('#essencia');
+    await expect(section.locator('.experience-signature h3')).toHaveText('Cada repetição importa.');
+    await expect(section.locator('.experience-title-line')).toHaveCount(2);
+    const layout = await section.evaluate(el => {
+      const box = (selector: string) => el.querySelector(selector)!.getBoundingClientRect();
+      const strength = box('.experience-artwork.strength');
+      const performance = box('.experience-artwork.performance');
+      const heading = el.querySelector('h2')!;
+      return {
+        portrait: strength.height > strength.width,
+        landscape: performance.width > performance.height,
+        headingFits: heading.scrollWidth <= heading.clientWidth + 1,
+        noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
+        offset: performance.top - strength.top,
+      };
+    });
+    expect(layout.portrait && layout.landscape && layout.headingFits && layout.noOverflow, String(width)).toBe(true);
+    if (width > 600) expect(layout.offset).toBeGreaterThan(20);
+    const cta = section.getByRole('link', { name: 'Nossa filosofia' });
+    await cta.focus();
+    await expect(cta).toHaveCSS('outline-style', 'solid');
+  }
+});
+
+test('experience motion completes and reverts on reduced-motion change', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/#essencia');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'active');
+  const title = page.locator('.experience-title-line').first();
+  await title.scrollIntoViewIfNeeded();
+  await expect(title).toHaveCSS('opacity', '1');
+  const art = page.locator('.experience-environment .art-motion');
+  await art.scrollIntoViewIfNeeded();
+  await expect(art).toHaveCSS('opacity', '1');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion', 'active');
+  await expect(art).toHaveCSS('clip-path', 'none');
+  await expect(title).toHaveCSS('opacity', '1');
+});
+
+test('experience stays accessible without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    const page = await context.newPage();
+    await page.goto('/#essencia');
+    await expect(page.locator('#experience-title')).toBeVisible();
+    await expect(page.locator('.experience-environment .art-motion')).toHaveCSS('opacity', '1');
+    await page.getByRole('link', { name: 'Nossa filosofia' }).click();
+    await expect(page).toHaveURL(/#treinamento$/);
+  } finally { await context.close(); }
+});

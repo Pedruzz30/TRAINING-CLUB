@@ -10,7 +10,7 @@ export function initReveal(): void {
 
   media.add('(prefers-reduced-motion: no-preference)', () => {
     const hero = document.querySelector<HTMLElement>('.focus-hero');
-    const animations = new Map<HTMLElement, gsap.core.Tween>();
+    const animations = new Map<HTMLElement, gsap.core.Animation>();
     let intro: gsap.core.Timeline | undefined;
     // Do not replay the opening on deep links or restored scroll positions.
     if (hero && !location.hash && scrollY < 80) {
@@ -30,6 +30,27 @@ export function initReveal(): void {
           { opacity: 1, duration: .36, stagger: .05, clearProps: 'opacity' }, .4);
     }
     for (const target of document.querySelectorAll<HTMLElement>('.reveal')) {
+      if (target.closest('.experience')) {
+        const timeline = gsap.timeline({
+          defaults: { ease: 'power2.out' },
+          scrollTrigger: { trigger: target, start: 'top 94%', once: true },
+        });
+        const lines = target.querySelectorAll('.experience-title-line');
+        const rule = target.querySelector('.experience-rule');
+        const artwork = target.querySelector('.art-motion');
+        if (lines.length) {
+          timeline.fromTo(lines, { y: 14, opacity: .8, clipPath: 'inset(0 0 8% 0)' },
+            { y: 0, opacity: 1, clipPath: 'inset(0)', duration: .62, stagger: .12, clearProps: 'transform,opacity,clipPath' }, 0);
+        }
+        if (rule) timeline.fromTo(rule, { scaleX: .2 }, { scaleX: 1, duration: .7, clearProps: 'transform' }, 0);
+        if (artwork) timeline.fromTo(artwork, { clipPath: 'inset(0 9% 0 0)', opacity: .75 },
+          { clipPath: 'inset(0)', opacity: 1, duration: .8, clearProps: 'clipPath,opacity' }, target.classList.contains('experience-performance') ? .12 : 0);
+        const details = target.querySelectorAll('.intro-copy, .experience-caption, .story-heading, .experience-story p, .experience-signature');
+        if (details.length) timeline.fromTo(details, { y: 8, opacity: .8 },
+          { y: 0, opacity: 1, duration: .45, stagger: .06, clearProps: 'transform,opacity' }, .15);
+        animations.set(target, timeline);
+        continue;
+      }
       // Never hide content completely; keep keyboard and anchor navigation usable.
       const tween = gsap.fromTo(target, { y: 14, opacity: .72 }, {
         y: 0, opacity: 1, duration: .65, ease: 'power2.out', clearProps: 'transform,opacity',
@@ -55,6 +76,17 @@ export function initReveal(): void {
       document.removeEventListener('focusin', revealOnFocus);
       animations.clear();
     };
+  });
+
+  media.add('(min-width: 1001px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
+    // The inner illustration moves independently of the reveal mask and hover layer.
+    for (const artwork of document.querySelectorAll<HTMLElement>('.experience .art-visual')) {
+      const graphic = artwork.querySelector('.equipment-study, picture');
+      if (!graphic) continue;
+      gsap.fromTo(graphic, { y: -6 }, { y: 6, ease: 'none',
+        scrollTrigger: { trigger: artwork, start: 'top bottom', end: 'bottom top', scrub: .5 },
+      });
+    }
   });
 
   // Browsers restore the page from bfcache; keep the context in that case.
