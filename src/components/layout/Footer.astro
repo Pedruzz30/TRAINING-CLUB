@@ -1,11 +1,13 @@
 ---
 import { site } from '../../data/site';
+import { showResults, chapterNumber } from '../../data/results';
 const links = [
   { number:'01', label:'O clube', href:'#essencia' },
   { number:'02', label:'Filosofia', href:'#treinamento' },
-  { number:'03', label:'O fundador', href:'#fundador' },
-  { number:'04', label:'Contato', href:'#contato' },
-  { number:'05', label:'Informações', href:'#informacoes' },
+  ...(showResults ? [{number:'03',label:'Resultados',href:'#resultados'}] : []),
+  { number:chapterNumber(3), label:'O fundador', href:'#fundador' },
+  { number:chapterNumber(4), label:'Contato', href:'#contato' },
+  { number:chapterNumber(5), label:'Informações', href:'#informacoes' },
 ];
 ---
 <footer class="footer closing-footer" id="rodape" aria-label="Rodapé da LUCAND">
@@ -43,7 +45,7 @@ const links = [
       </div>
     </div>
     <div class="closing-signature">
-      <div class="closing-signature-meta micro"><span>FORÇA / DISCIPLINA / MOVIMENTO</span><span>01 — 06 / FIM DA EDIÇÃO</span></div>
+      <div class="closing-signature-meta micro"><span>FORÇA / DISCIPLINA / MOVIMENTO</span><span>01 — {chapterNumber(6)} / FIM DA EDIÇÃO</span></div>
       <div class="closing-brand-art" aria-hidden="true">
         <svg class="closing-word" viewBox="0 0 1000 238" preserveAspectRatio="xMinYMid meet" focusable="false"><text x="1" y="205" textLength="995" lengthAdjust="spacingAndGlyphs">LUCAND.</text></svg>
         <div class="closing-emblem">

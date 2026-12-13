@@ -1,0 +1,85 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { ResultStory } from '../../data/results';
+interface Props { story?: ResultStory; index: number; }
+const { story, index } = Astro.props;
+const images = import.meta.glob<ImageMetadata>('../../../assets/results/*.webp', { eager:true, import:'default' });
+const photo = story?.photo ? images['../../../assets/results/' + story.photo] : undefined;
+const widths = photo ? [...new Set([320,480,640,960].filter(w=>w<photo.width).concat(Math.min(photo.width,960)))].sort((a,b)=>a-b) : [];
+const number = String(index + 1).padStart(3,'0');
+const facts = [
+  ['Período de treinamento',story?.period],
+  ['Objetivo individual',story?.objective],
+  ['Evolução registrada',story?.evolution],
+];
+---
+<article class="result-case" data-result-case data-case-state={story ? 'approved' : 'preview'} aria-label={story ? story.name : 'Estrutura de apresentação dos resultados'}>
+  <figure class="result-figure">
+    <div class="result-image">
+      {photo ? <Picture src={photo} widths={widths} formats={['avif','webp']} fallbackFormat="webp" sizes="(max-width:700px) 90vw, 42vw" loading="lazy" decoding="async" alt={story?.photoAlt ?? 'Retrato autorizado do participante'} /> : (
+        <div class="result-placeholder">
+          <svg viewBox="0 0 340 230" fill="none" aria-hidden="true">
+            <path d="M24 50V24h26M290 24h26v26M24 180v26h26M290 206h26v-26" stroke="currentColor" stroke-opacity=".6"/>
+            <circle cx="170" cy="115" r="72" stroke="currentColor" stroke-opacity=".25"/>
+            <circle cx="170" cy="115" r="89" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="2 6"/>
+            <path d="M143 85a27 29 0 1 0 54 0 27 29 0 1 0-54 0ZM113 184v-14a57 45 0 0 1 114 0v14" stroke="currentColor" fill="currentColor" fill-opacity=".12" stroke-opacity=".65"/>
+            <path d="M170 18v18m0 158v18M73 115H55m212 0h18" stroke="currentColor" stroke-opacity=".4"/>
+          </svg>
+          <span class="micro">{story ? 'REGISTRO DE EVOLUÇÃO' : 'ESPAÇO RESERVADO PARA HISTÓRIAS REAIS'}</span>
+          <span class="micro placeholder-note">{story ? 'FOTOGRAFIA NÃO PUBLICADA' : 'FOTOGRAFIA A DEFINIR'}</span>
+        </div>
+      )}
+      <span class="result-stamp micro">{story ? 'ARQUIVO / ' + number : 'ESTUDO VISUAL'}</span>
+    </div>
+    <figcaption class="micro"><span>FIG. 04 / EVOLUTION ARCHIVE</span><span>{story ? 'REGISTRO AUTORIZADO' : 'CONTEÚDO A DEFINIR'}</span></figcaption>
+  </figure>
+  <div class="result-content">
+    <span class="micro result-index">{story ? 'CASE / ' + number : 'ARQUIVO / EM CONSTRUÇÃO'}</span>
+    <h3 class="display">{story?.title ?? 'Cada conquista importa.'}</h3>
+    {story && <p class="result-person">{story.name} · {story.origin}</p>}
+    <p>{story?.story ?? 'Um espaço para compartilhar histórias reais de evolução, respeitando os objetivos e a trajetória de cada pessoa.'}</p>
+    <dl class="result-facts">
+      {facts.map(([label,value]) => <div><dt>{label}</dt><dd>{value ?? 'A definir'}</dd></div>)}
+    </dl>
+    <p class="result-note micro">{story ? 'Resultados individuais. A evolução varia de pessoa para pessoa.' : 'Nenhum resultado publicado. Registros serão incluídos após confirmação e autorização.'}</p>
+  </div>
+</article>
+<style>
+  .result-case { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.93fr); align-items:center; gap:clamp(24px,4cqw,64px); }
+  .result-case[hidden] { display:none; }
+  .result-case + .result-case:not([hidden]) { margin-top:24px; }
+  .result-case>* { min-width:0; }
+  .result-figure { margin:0; min-width:0; }
+  .result-image { position:relative; isolation:isolate; overflow:hidden; aspect-ratio:4/3; background:var(--forest); color:var(--sage); }
+  .result-image :global(picture),.result-image :global(img) { display:block; width:100%; height:100%; }
+  .result-image :global(img) { object-fit:cover; object-position:center 36%; }
+  .result-placeholder { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:6px; text-align:center; padding:28px 14px 16px; background:radial-gradient(ellipse at 50% 45%,#626d5040,transparent 70%); color:var(--sage); }
+  .result-placeholder svg { width:min(75%,320px); height:auto; max-height:68%; min-height:0; }
+  .result-placeholder .micro { color:var(--ivory); font-size:clamp(9px,.85cqw,12px); }
+  .result-placeholder .placeholder-note { color:var(--sage); font-size:9px; }
+  .result-stamp { position:absolute; top:12px; left:12px; background:var(--ivy); color:var(--ivory); padding:6px 9px; font-size:9px; }
+  .result-figure figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; color:var(--forest); padding-top:8px; font-size:9px; }
+  .result-index { color:var(--forest); }
+  .result-content h3 { font-size:clamp(36px,5.4cqw,80px); line-height:.94; margin:12px 0; }
+  .result-content p { color:var(--forest); font-size:clamp(14px,1.15vw,17px); line-height:1.55; margin:0 0 14px; max-width:48ch; }
+  .result-person { font-weight:750; }
+  .result-facts { border-top:1px solid #151c1740; margin:0; }
+  .result-facts>div { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:baseline; gap:8px; border-bottom:1px solid #151c1740; padding-block:12px; font-size:14px; }
+  .result-facts dt { color:var(--forest); }
+  .result-facts dd { margin:0; font-weight:750; text-align:right; overflow-wrap:anywhere; }
+  .result-content .result-note { font-size:10px; margin:12px 0 0; color:var(--forest); }
+  @media(min-width:1001px) and (min-height:500px) {
+    .result-image { aspect-ratio:auto; height:clamp(220px,calc(var(--chapter-height)*.53),620px); }
+    .result-content h3 { font-size:clamp(34px,min(5cqw,7svh),78px); }
+    .result-facts>div { padding-block:clamp(8px,1.3svh,14px); }
+  }
+  @media(max-width:700px) {
+    .result-case { grid-template-columns:minmax(0,1fr); gap:22px; }
+    .result-content h3 { font-size:clamp(38px,11cqw,68px); }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .result-case[data-active] { animation:result-arrival .32s var(--ease-out) both; }
+    @keyframes result-arrival { from { opacity:.65; transform:translateY(5px); } to { opacity:1; transform:none; } }
+  }
+</style>

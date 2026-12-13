@@ -1,4 +1,5 @@
 ---
+import { chapterNumber } from '../../data/results';
 import { Picture } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { founder } from '../../data/founder';
@@ -10,7 +11,7 @@ const widths = portrait ? [...new Set([320,480,640,800,960].filter(w => w < port
 ---
 <section class="founder section editorial-founder founder-preview" id="fundador" aria-labelledby="founder-title">
   <div class="wrap founder-wrap">
-    <div class="chapter-line reveal"><span class="eyebrow">04 / Por trás da LUCAND</span><span class="micro">ORIGEM / 2027</span></div>
+    <div class="chapter-line reveal"><span class="eyebrow">{chapterNumber(4)} / Por trás da LUCAND</span><span class="micro">ORIGEM / 2027</span></div>
     <div class="founder-spread">
       <figure class="founder-portrait reveal">
         <div class="portrait-frame" data-portrait={portrait ? 'approved' : 'pending'}>

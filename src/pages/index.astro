@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/sections/Hero.astro';
 import Essence from '../components/sections/Essence.astro';
 import TrainingPhilosophy from '../components/sections/TrainingPhilosophy.astro';
+import Results from '../components/sections/Results.astro';
+import { showResults } from '../data/results';
 import Founder from '../components/sections/Founder.astro';
 import Manifesto from '../components/sections/Manifesto.astro';
 import FAQ from '../components/sections/FAQ.astro';
@@ -11,6 +13,7 @@ import FAQ from '../components/sections/FAQ.astro';
   <Hero />
   <Essence />
   <TrainingPhilosophy />
+  {showResults && <Results />}
   <Founder />
   <Manifesto />
   <FAQ />

@@ -793,7 +793,7 @@ test('editorial footer fits the shared canvas and keeps navigation usable', asyn
     await expect(footer.locator('.closing-headline')).toHaveText(/A evolução\s*é sua\./i);
     await expect(footer.getByRole('navigation')).toBeVisible();
     const links=footer.getByRole('navigation').getByRole('link');
-    await expect(links).toHaveCount(5);
+    await expect(links).toHaveCount(6);
     for (const link of await links.all()) {
       const href=await link.getAttribute('href');
       expect(href).toMatch(/^#/);
@@ -816,5 +816,33 @@ test('editorial footer fits the shared canvas and keeps navigation usable', asyn
     await footer.getByRole('link',{name:'Voltar ao topo'}).click();
     await expect(page).toHaveURL(/#inicio$/);
     await expect.poll(()=>page.evaluate(()=>Math.abs(document.querySelector('#inicio')!.getBoundingClientRect().top-document.querySelector('.nav')!.getBoundingClientRect().bottom))).toBeLessThan(3);
+  }
+});
+
+test('results preview is correctly placed and never invents a case', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const [width,height] of [[320,568],[390,844],[768,1024],[1366,625],[1920,1080],[2560,1440]]) {
+    await page.setViewportSize({width,height});
+    await page.goto('/#resultados');
+    await page.evaluate(()=>document.fonts.ready);
+    const section=page.locator('#resultados');
+    await expect(section.getByRole('heading',{level:2})).toHaveText('Resultados.');
+    await expect(section.locator('[data-case-state="preview"]')).toHaveCount(1);
+    await expect(section.locator('[data-case-state="approved"]')).toHaveCount(0);
+    await expect(section.locator('.result-note')).toContainText('Nenhum resultado publicado');
+    await expect(section.getByRole('button')).toHaveCount(0);
+    await expect(section.locator('dd')).toHaveText(['A definir','A definir','A definir']);
+    await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Resultados'})).toHaveAttribute('href','#resultados');
+    const geometry=await section.evaluate(el=>{
+      const photo=el.querySelector('.result-figure')!.getBoundingClientRect();
+      const copy=el.querySelector('.result-content')!.getBoundingClientRect();
+      const signature=el.querySelector('.results-signature')!.getBoundingClientRect();
+      return {order:el.previousElementSibling?.id==='treinamento' && el.nextElementSibling?.id==='fundador',
+        stacked:copy.top>=photo.bottom-1,sideBySide:copy.left>=photo.right-1,
+        signatureBelow:signature.top>=Math.max(photo.bottom,copy.bottom)-1,
+        fits:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1};
+    });
+    expect(geometry.order && geometry.signatureBelow && geometry.fits,JSON.stringify(geometry)).toBe(true);
+    expect(width<=700?geometry.stacked:geometry.sideBySide).toBe(true);
   }
 });

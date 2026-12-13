@@ -1,0 +1,73 @@
+---
+import { approvedResults } from '../../data/results';
+import ResultCase from '../ui/ResultCase.astro';
+---
+<section class="section evolution-archive" id="resultados" aria-labelledby="results-title">
+  <div class="wrap results-wrap">
+    <div class="results-masthead micro reveal">
+      <span class="eyebrow">04 / Evolution Archive</span>
+      <span>{approvedResults.length ? 'HISTÓRIAS DE EVOLUÇÃO' : 'PRÉVIA EDITORIAL / 2027'}</span>
+    </div>
+    <div class="results-heading reveal">
+      <h2 class="display" id="results-title">Resultados.</h2>
+      <div class="results-heading-copy">
+        <h3 class="display">O esforço tem história.</h3>
+        <p>Cada evolução carrega um processo. Cada processo, uma história.</p>
+      </div>
+    </div>
+    <div class="results-archive reveal" data-results-archive>
+      <div id="results-cases">
+        {approvedResults.length ? approvedResults.map((story, index) => <ResultCase story={story} index={index} />) : <ResultCase index={0} />}
+      </div>
+      {approvedResults.length > 1 && (
+        <div class="results-controls" hidden>
+          <span class="micro" data-results-status aria-live="polite" aria-atomic="true">01 / {String(approvedResults.length).padStart(2,'0')}</span>
+          <div class="results-buttons">
+            <button type="button" data-results-prev aria-label="História anterior" aria-controls="results-cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <button type="button" data-results-next aria-label="Próxima história" aria-controls="results-cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      )}
+    </div>
+    <div class="results-signature micro reveal">
+      <span>LUCAND / EVOLUTION ARCHIVE</span>
+      <span>O PROGRESSO É PESSOAL. <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+    </div>
+  </div>
+</section>
+<script>
+  import { initResultsArchive } from '../../scripts/results-archive';
+  initResultsArchive();
+</script>
+<style>
+  .evolution-archive { background:var(--sage); color:var(--ivy); padding-block:clamp(32px,4vw,64px); }
+  .results-wrap { container-type:inline-size; }
+  .results-masthead,.results-signature { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 20px; color:var(--forest); }
+  .results-masthead { border-bottom:1px solid #151c1740; padding-bottom:14px; }
+  .results-heading { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,.65fr); gap:clamp(18px,3cqw,48px); align-items:end; margin-block:clamp(20px,3vw,42px); }
+  .results-heading h2 { font-size:clamp(46px,13cqw,180px); line-height:.86; letter-spacing:-.035em; }
+  .results-heading-copy h3 { font-size:clamp(22px,2.6cqw,42px); line-height:.95; }
+  .results-heading-copy p { color:var(--forest); font-size:clamp(13px,1.15vw,16px); line-height:1.55; margin:8px 0 0; max-width:38ch; }
+  .results-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid #151c1740; padding-block:10px; margin-top:12px; }
+  .results-controls[hidden] { display:none; }
+  .results-buttons { display:flex; gap:8px; }
+  .results-buttons button { display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--ivy); border-radius:50%; background:var(--ivy); color:var(--ivory); cursor:pointer; }
+  .results-buttons button:disabled { background:transparent; color:var(--forest); opacity:.55; cursor:default; }
+  .results-buttons button:enabled:hover { background:var(--forest); }
+  .results-buttons button:focus-visible { outline-color:var(--ivy); }
+  .results-buttons svg,.results-signature svg { width:18px; height:18px; }
+  .results-signature { margin-top:clamp(20px,3vw,38px); padding-top:14px; border-top:1px solid #151c1740; }
+  .results-signature>span:last-child { display:inline-flex; align-items:center; gap:8px; font-weight:600; }
+  @media(min-width:1001px) and (min-height:500px) {
+    .evolution-archive { --results-pad:clamp(12px,2svh,28px); padding-block:var(--results-pad); }
+    .results-wrap { min-block-size:calc(var(--chapter-height) - 2 * var(--results-pad)); display:flex; flex-direction:column; justify-content:space-between; gap:clamp(10px,1.6svh,22px); }
+    .results-heading { margin:0; }
+    .results-heading h2 { font-size:clamp(58px,min(12cqw,15svh),180px); }
+    .results-signature { margin-top:0; }
+  }
+  @media(max-width:700px) {
+    .results-heading { grid-template-columns:minmax(0,1fr); gap:12px; }
+    .results-heading h2 { font-size:clamp(42px,16cqw,112px); }
+    .results-masthead,.results-signature { font-size:9px; }
+  }
+</style>
