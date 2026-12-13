@@ -34,14 +34,12 @@ const questions = [
       transition:background-size var(--motion-feedback) var(--ease-out);
     }
     .editorial-faq details[open] summary::after { background-size:14px 1px, 1px 0; }
-    @supports (interpolate-size:allow-keywords) and selector(::details-content) {
-      .editorial-faq details { interpolate-size:allow-keywords; }
-      .editorial-faq details::details-content {
-        block-size:0;
-        overflow:clip;
-        transition:block-size var(--motion-feedback) var(--ease-out), content-visibility var(--motion-feedback) allow-discrete;
-      }
-      .editorial-faq details[open]::details-content { block-size:auto; }
+    .editorial-faq details[open] > p {
+      animation:faq-answer-enter var(--motion-feedback) var(--ease-out);
+    }
+    @keyframes faq-answer-enter {
+      from { transform:translateY(-4px); }
+      to { transform:none; }
     }
   }
 </style>
