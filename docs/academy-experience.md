@@ -15,5 +15,11 @@ Approved design: ivory canvas, two-line editorial title, a wide hero photo of th
 - Twelve-column editorial stories, five-column portrait and six-column landscape separated by one column, stepped offset. Single column on narrow screens.
 - Brand signature and progression-inspired line details, matte equipment studies, high-contrast CTA focus.
 - Section-specific GSAP timelines for heading, line, image reveal and captions. Desktop-only subtle parallax; no scroll locking, no video, no new dependency. Reduced motion and no-JS remain static.
-- Existing Hero and global CSS preserved. Prior CI has one unrelated desktop Hero proportionality assertion failure; keep it unchanged and investigate separately.
-- Final photo review, real-device visual inspection and Lighthouse are pending. No production deploy.
+- Hero artwork, navigation and mobile layout preserved. The 1440 × 900 desktop caption wrapped onto a third line; the wide-layout text wrapping and font scale were adjusted without relaxing the existing regression test.
+- Final photo approval, real-device visual inspection and Lighthouse remain distinct from automated browser checks. No production deploy.
+
+## Automatic media activation
+Place environment.webp, strength.webp and performance.webp in assets/experience. Missing files use the existing vector fallback. Photos remain explicitly conceptual. No runtime CDN or external image requests. A small desktop overscan prevents exposed edges during image parallax.
+
+## Validation
+The experience visual test captures desktop and mobile screenshots and checks bounds, image states, alt text, lazy loading, decoding and a 450 KiB total transfer budget for the three delivered image responses when transfer timing is available. CI also exercises the actual Astro Picture branch with temporary repository image fixtures, never committed as real gym photos. A passing fixture test does not approve final photographs or represent Lighthouse certification.

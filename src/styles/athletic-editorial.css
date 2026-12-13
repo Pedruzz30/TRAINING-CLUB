@@ -400,7 +400,9 @@ body:has(.focus-hero) {
     max-width: calc(368 * var(--focus-unit));
     min-block-size: calc(67.5 * var(--focus-unit));
     padding-left: calc(21.86 * var(--focus-unit));
-    font-size: max(1.0625rem, calc(17 * var(--focus-unit)));
+    font-size: max(1.0625rem, calc(16.7 * var(--focus-unit)));
+    /* Keep the explicit desktop two-line caption stable at fractional scales. */
+    text-wrap: wrap;
   }
 
   .focus-actions { column-gap: calc(18 * var(--focus-unit)); }

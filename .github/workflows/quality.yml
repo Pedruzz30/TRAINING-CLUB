@@ -25,6 +25,28 @@ jobs:
           fi
       - run: npx playwright install --with-deps chromium
       - run: npm run quality
+      - name: Exercise optional photography integration
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -e assets/experience/environment.webp ] || [ -e assets/experience/strength.webp ] || [ -e assets/experience/performance.webp ]; then
+            echo "Approved media exists; standard tests exercise its rendering."
+          else
+            trap 'rm -f assets/experience/environment.webp assets/experience/strength.webp assets/experience/performance.webp' EXIT
+            for name in environment strength performance; do
+              cp assets/campaign.webp "assets/experience/$name.webp"
+            done
+            npm run build
+            EXPERIENCE_FIXTURES=1 npx playwright test tests/e2e/experience-visual.spec.ts --output=test-results/experience-fixtures
+          fi
+      - name: Upload experience visual review
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experience-visual-review
+          path: |
+            test-results/**/experience-*.png
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload hero visual review
         uses: actions/upload-artifact@v4
         if: always()

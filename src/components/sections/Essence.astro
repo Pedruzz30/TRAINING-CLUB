@@ -1,5 +1,6 @@
 ---
 import ExperienceArtwork from '../ui/ExperienceArtwork.astro';
+import { experienceMedia } from '../../data/experience';
 ---
 <section class="intro section editorial-intro experience" id="essencia" aria-labelledby="experience-title">
   <div class="wrap">
@@ -15,13 +16,13 @@ import ExperienceArtwork from '../ui/ExperienceArtwork.astro';
       </div>
     </div>
     <figure class="experience-environment reveal">
-      <ExperienceArtwork kind="environment" />
+      <ExperienceArtwork kind="environment" {...experienceMedia.environment} />
       <figcaption class="experience-caption micro"><span>FIG. 01 / O AMBIENTE DE TREINO</span><span>CONCEITO VISUAL</span></figcaption>
     </figure>
     <div class="experience-stories">
       <article class="experience-story experience-strength reveal">
         <figure>
-          <ExperienceArtwork kind="strength" />
+          <ExperienceArtwork kind="strength" {...experienceMedia.strength} />
           <figcaption class="experience-caption micro"><span>02 / STRENGTH</span><span>FORÇA</span></figcaption>
         </figure>
         <div class="story-heading"><h3 class="display">Força.</h3><span class="story-index micro" aria-hidden="true">01 / 02</span></div>
@@ -29,7 +30,7 @@ import ExperienceArtwork from '../ui/ExperienceArtwork.astro';
       </article>
       <article class="experience-story experience-performance reveal">
         <figure>
-          <ExperienceArtwork kind="performance" />
+          <ExperienceArtwork kind="performance" {...experienceMedia.performance} />
           <figcaption class="experience-caption micro"><span>03 / PERFORMANCE</span><span>MOVIMENTO</span></figcaption>
         </figure>
         <div class="story-heading"><h3 class="display">Supere-se.</h3><span class="story-index micro" aria-hidden="true">02 / 02</span></div>

@@ -13,12 +13,12 @@ const codes = { environment:'01', strength:'02', performance:'03' };
 /* Temporary layout studies; no generated or external images. Replace the
    SVG study with a local Astro Picture when photography is approved. */
 ---
-<div class:list={['experience-artwork', kind]} data-experience-artwork={kind}>
-  <div class="art-meta micro"><span>LUCAND / {codes[kind]}</span><span>{photo ? "CONCEITO VISUAL" : "ESTUDO VISUAL"}</span></div>
+<div class:list={['experience-artwork', kind]} data-experience-artwork={kind} data-asset-state={photo ? "concept" : "placeholder"}>
+  {!photo && <div class="art-meta micro"><span>LUCAND / {codes[kind]}</span><span>ESTUDO VISUAL</span></div>}
   <div class="art-motion" aria-hidden={photo ? undefined : "true"}>
   <div class="art-visual">
   {photo ? (
-    <Picture src={photo} alt={alt} formats={['avif','webp']} fallbackFormat="webp" widths={[480,768,1200,1600].filter(w => w < photo.width).concat(Math.min(photo.width, 1920)).filter((w,i,a)=>a.indexOf(w)===i).sort((a,b)=>a-b)} sizes={sizes} loading="lazy" decoding="async" />
+    <Picture src={photo} alt={alt} formats={['avif','webp']} fallbackFormat="webp" quality={82} widths={[480,768,1200,1600].filter(w => w < photo.width).concat(Math.min(photo.width, 1920)).filter((w,i,a)=>a.indexOf(w)===i).sort((a,b)=>a-b)} sizes={sizes} loading="lazy" decoding="async" />
   ) : kind === 'environment' ? (
     <svg class="equipment-study" viewBox="0 0 800 320" aria-hidden="true" fill="none" stroke="currentColor">
       <g stroke-width="1" opacity=".24"><path d="M0 246H800M0 282H800M0 310H800M400 208 150 320M400 208 650 320M400 208 400 320"/><path d="M0 39H800M0 211H800M48 39V211M752 39V211"/><path d="M400 39V211M200 39V211M600 39V211"/></g>
@@ -46,7 +46,7 @@ const codes = { environment:'01', strength:'02', performance:'03' };
   )}
   </div>
   </div>
-  <div class="art-bottom"><span>{labels[kind]}</span><span class="micro">{photo ? "IMAGEM CONCEITUAL" : "FOTOGRAFIA A DEFINIR"}</span></div>
+  {photo ? <span class="art-credit micro">IMAGEM CONCEITUAL</span> : <div class="art-bottom"><span>{labels[kind]}</span><span class="micro">FOTOGRAFIA A DEFINIR</span></div>}
 </div>
 <style>
   .experience-artwork {
@@ -60,7 +60,10 @@ const codes = { environment:'01', strength:'02', performance:'03' };
   .art-motion { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
   .art-visual { position:absolute; inset:0; }
   .art-visual :global(picture), .art-visual :global(img) { display:block; width:100%; height:100%; object-fit:cover; }
-  .experience-artwork:has(img) .art-meta, .experience-artwork:has(img) .art-bottom { background:#151c17e8; padding:9px; }
+  .art-credit { position:absolute; z-index:1; bottom:12px; right:12px; padding:8px 10px; color:var(--ivory); background:var(--ivy); font-size:10px; letter-spacing:.06em; }
+  @media(min-width:1001px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .experience-artwork[data-asset-state="concept"] .art-visual { inset:-8px 0; }
+  }
   @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
     .art-visual { transition:transform .65s var(--ease-out); }
     .experience-artwork:hover .art-visual { transform:scale(1.035); }
