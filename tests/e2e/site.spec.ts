@@ -10,7 +10,13 @@ test('brand, preview indexing, images and anchors', async ({ page }) => {
 
   await expect(page).toHaveTitle(/LUCAND/);
   await expect(page.locator('h1')).toContainText('A EVOLUÇÃO');
-  await expect(page.locator('.focus-hero .focus-mark')).toHaveCount(0);
+  const mark = page.locator('.focus-hero .focus-mark');
+  await expect(mark).toHaveCount(1);
+  if (await page.evaluate(() => innerWidth <= 700)) {
+    await expect(mark).toBeHidden();
+  } else {
+    await expect(mark).toBeVisible();
+  }
   await expect(page.locator('.nav .brand')).toBeVisible();
 
   await expect(page.locator('meta[name="robots"]'))
@@ -262,6 +268,12 @@ test('FOCO uses independent artwork and text layers, without video', async ({ pa
     const word = page.getByRole('img', { name: 'FOCO', exact: true });
     await expect(word).toBeVisible();
     await expect(word.locator('text')).toHaveText('FOCO');
+    const mark = page.locator('.focus-hero .focus-mark');
+    if (width <= 700) {
+      await expect(mark).toBeHidden();
+    } else {
+      await expect(mark).toBeVisible();
+    }
     const runner = page.locator('img.runner-artwork');
     const background = page.locator('img.focus-background');
     await expect(runner).toHaveCount(1);

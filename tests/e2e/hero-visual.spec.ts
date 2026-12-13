@@ -24,7 +24,12 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
     await expect(page.locator('#hero-title')).toBeVisible();
     await expect(page.locator('.focus-actions .btn')).toBeVisible();
     await expect(page.locator('.runner-artwork')).toBeVisible();
-    await expect(page.locator('.focus-hero .focus-mark')).toHaveCount(0);
+    const mark = page.locator('.focus-hero .focus-mark');
+    if (width <= 700) {
+      await expect(mark).toBeHidden();
+    } else {
+      await expect(mark).toBeVisible();
+    }
     const label = width + 'x' + height;
     const report = await page.evaluate(() => {
       const rect = (selector: string) => {
@@ -51,7 +56,7 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
         viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
         hero: rect('.focus-hero'), stage: rect('.focus-stage'),
         word: rect('.focus-word'), athlete: rect('.runner-artwork'),
-        caption: rect('.focus-caption'),
+        mark: rect('.focus-mark'), caption: rect('.focus-caption'),
         brand: rect('.nav .brand'), navAction: rect('.nav .nav-cta'),
         headline: rect('#hero-title'), description: rect('.focus-copy p'),
         primaryAction: rect('.focus-actions .btn'), secondaryAction: rect('.focus-history'),
@@ -79,7 +84,7 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
       expect(Math.abs(wide.brand.x - wide.stage.x), label).toBeLessThan(1);
       expect(Math.abs(wide.navAction.x + wide.navAction.width - wide.stage.x - wide.stage.width), label).toBeLessThan(1);
       expect(Math.abs(wide.stage.height / scale - compact.stage.height), label).toBeLessThan(1);
-      for (const key of ['word', 'athlete', 'caption', 'headline', 'description',
+      for (const key of ['word', 'athlete', 'mark', 'caption', 'headline', 'description',
         'primaryAction', 'secondaryAction'] as const) {
         const actual = wide[key];
         const reference = compact[key];

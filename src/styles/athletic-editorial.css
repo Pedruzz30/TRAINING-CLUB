@@ -121,6 +121,20 @@ body:has(.focus-hero) {
   fill: currentColor;
 }
 
+.focus-mark {
+  position: absolute;
+  z-index: 0;
+  inset: 7% -3.25% auto auto;
+  width: 29%;
+  height: 81%;
+  color: var(--sage);
+  opacity: .10;
+  pointer-events: none;
+}
+@media (min-width: 1001px) {
+  .focus-mark path { stroke-width: .5; }
+}
+
 .focus-stage-note {
   position: absolute;
   z-index: 2;
@@ -290,6 +304,7 @@ body:has(.focus-hero) {
   }
 }
 @media (max-width: 1000px) {
+  .focus-mark { right: 0; opacity: .16; }
   .focus-stage-note { display: none; }
 }
 @media (min-width: 701px) and (max-height: 800px) {
@@ -435,6 +450,7 @@ body:has(.focus-hero) {
 }
 
 @media (max-width: 700px) {
+  .focus-mark { display: none; }
   .focus-hero { --focus-top-padding: 20px; }
   .focus-wrap {
     min-height: 0;
