@@ -32,17 +32,18 @@ const socialImage = canonical && await getImage({ src: campaignImage, width: 960
 {canonical && socialImage && <meta property="og:image" content={new URL(socialImage.src, canonical).href} />}
 {canonical && socialImage && <meta name="twitter:image" content={new URL(socialImage.src, canonical).href} />}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23151c17'/%3E%3Cpath fill='%23b6bda0' d='M39 25H52L23 76H10ZM57 25H70L41 76H28ZM70 25L97 76H82L63 42Z'/%3E%3C/svg%3E">
-<!-- Stage only the artwork on a fresh navigation, before it can paint at its
+<!-- Stage only the artwork on a fresh navigation or top-page reload, before it can paint at its
      final state. A short deadline fails open if the module is delayed. -->
 <script is:inline>
   (() => {
     const navigation = performance.getEntriesByType('navigation')[0];
-    if (location.hash || navigation?.type !== 'navigate' ||
+    if ((location.hash && location.hash !== '#inicio') ||
+        (navigation?.type !== 'navigate' && navigation?.type !== 'reload') ||
         !matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
     const root = document.documentElement;
     root.setAttribute('data-hero-pending', '');
     const release = () => root.removeAttribute('data-hero-pending');
-    window.setTimeout(release, 1400);
+    window.setTimeout(release, 2500);
     window.addEventListener('pagehide', release, { once: true });
   })();
 </script>

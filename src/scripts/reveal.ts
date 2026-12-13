@@ -18,7 +18,9 @@ export function initReveal(): void {
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   const preference = '(prefers-reduced-motion: no-preference)';
   // Never rewind an already painted Hero if the early staging deadline elapsed.
-  let openingAvailable = root.hasAttribute('data-hero-pending') && !initialHash && navigation?.type === 'navigate' && scrollY < 80;
+  let openingAvailable = root.hasAttribute('data-hero-pending')
+    && (!initialHash || initialHash === '#inicio')
+    && (navigation?.type === 'navigate' || navigation?.type === 'reload') && scrollY < 80;
   const played = new WeakSet<Element>();
 
   media.add(preference, context => {

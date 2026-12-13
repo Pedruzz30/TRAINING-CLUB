@@ -179,3 +179,45 @@ test('Hero staging fails open when the animation module cannot load', async ({ p
   await expect(page.locator('.runner-artwork')).toHaveCSS('opacity', '1');
   await expect(page.locator('#inicio').getByRole('link', { name: 'Conheça o clube' })).toBeVisible();
 });
+
+
+test('Hero opens on reload at the top without clipping either artwork layer', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(records => {
+      if (records.some(({ target, oldValue }) => target instanceof HTMLElement
+        && target.id === 'inicio' && oldValue === null)) {
+        document.documentElement.dataset.testHeroOpened = 'true';
+        const hero = document.getElementById('inicio')!;
+        const word = hero.querySelector('.focus-word')!;
+        const runner = hero.querySelector('.runner-artwork')!;
+        const start = performance.now();
+        const sample = () => {
+          const wordStyle = getComputedStyle(word);
+          const runnerStyle = getComputedStyle(runner);
+          if (wordStyle.clipPath !== 'none' || runnerStyle.clipPath !== 'none') {
+            document.documentElement.dataset.testHeroClipped = 'true';
+          }
+          const opacity = Number(wordStyle.opacity);
+          if (performance.now() - start > 300 && opacity > .4 && opacity < .95) {
+            document.documentElement.dataset.testHeroIntermediate = 'true';
+          }
+          if (hero.hasAttribute('data-motion-opening')) requestAnimationFrame(sample);
+        };
+        requestAnimationFrame(sample);
+      }
+    });
+    observer.observe(document, { subtree: true, attributeFilter: ['data-motion-opening'], attributeOldValue: true });
+  });
+  await page.goto('/#inicio');
+  await expect(page.locator('html')).toHaveAttribute('data-test-hero-opened', 'true');
+  await expect(page.locator('#inicio')).not.toHaveAttribute('data-motion-opening');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('data-test-hero-opened', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-test-hero-intermediate', 'true');
+  await expect(page.locator('#inicio')).not.toHaveAttribute('data-motion-opening');
+  await expect(page.locator('html')).not.toHaveAttribute('data-test-hero-clipped');
+  await expect(page.locator('.focus-word')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.runner-artwork')).toHaveCSS('opacity', '1');
+});

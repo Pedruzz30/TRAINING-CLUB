@@ -564,13 +564,14 @@ body:has(.focus-hero) {
 }
 
 
-/* Fresh Hero opening: same initial artwork pose as enterHero(). No JS,
-   deep links, reloads, reduced motion and expired staging show the final scene. */
+/* Hero artwork starts intact and softly lit, including on a top-page reload.
+   The GSAP intro takes over this exact pose. No JS, deep links, reduced
+   motion and an expired staging deadline retain the normal composition. */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-hero-pending] .focus-word { clip-path: inset(-5% -3% 36%); }
-  html[data-hero-pending] .runner-artwork { transform: translateX(-14px); opacity: .65; }
+  html[data-hero-pending] .focus-word { opacity: .38; }
+  html[data-hero-pending] .runner-artwork { transform: translateX(-10px); opacity: .3; }
+  html[data-hero-pending] .focus-floor-shadow { opacity: .3; }
   @media (min-width: 1001px) {
-    html[data-hero-pending] .focus-word { clip-path: inset(-5% -3% 60%); }
-    html[data-hero-pending] .runner-artwork { transform: translateX(-40px); }
+    html[data-hero-pending] .runner-artwork { transform: translateX(-28px); }
   }
 }
