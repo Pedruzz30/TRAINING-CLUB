@@ -42,19 +42,3 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
     </div>
   </div>
 </section>
-
-<script>
-  const header = document.querySelector<HTMLElement>('.nav');
-  if (header) {
-    const measure = () => {
-      document.body.style.setProperty('--focus-header-space', header.getBoundingClientRect().height + 'px');
-    };
-    measure();
-    if (typeof ResizeObserver === 'function') {
-      const observer = new ResizeObserver(measure);
-      observer.observe(header, { box: 'border-box' });
-    } else {
-      window.addEventListener('resize', measure, { passive: true });
-    }
-  }
-</script>

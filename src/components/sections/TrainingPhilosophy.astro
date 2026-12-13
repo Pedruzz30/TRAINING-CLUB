@@ -67,7 +67,7 @@ const pillars = [
 <style>
   /* A compact editorial spread, never a fixed-height clipping container. */
   .discipline {
-    --discipline-available: calc(100svh - var(--focus-header-space, 78px));
+    --discipline-available: var(--chapter-height);
     background:var(--forest); color:var(--ivory);
     padding-block:clamp(36px,4.5vw,68px);
   }
@@ -108,7 +108,7 @@ const pillars = [
   @media(min-width:1001px) and (min-height:500px) {
     .discipline { --discipline-pad:clamp(12px,2svh,28px); padding-block:var(--discipline-pad); min-block-size:var(--discipline-available); }
     .discipline-wrap {
-      width:min(89vw,calc(var(--discipline-available) * 2.3),1920px);
+      width:var(--chapter-content-width);
       padding-inline:0; display:grid; grid-template-rows:auto auto auto auto auto;
       min-block-size:calc(var(--discipline-available) - 2 * var(--discipline-pad));
       align-content:space-between; gap:clamp(8px,1.1svh,16px);

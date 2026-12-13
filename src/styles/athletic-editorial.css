@@ -1,6 +1,6 @@
 /* FOCO: asymmetric campaign with a shared photographic floor plane. */
 body:has(.focus-hero) {
-  --focus-available-height: calc(100svh - var(--focus-header-space, 78px));
+  --focus-available-height: var(--chapter-height);
   /* Keep editorial breathing room separate from the artwork's scale. */
   --focus-editorial-room: 32px;
 }

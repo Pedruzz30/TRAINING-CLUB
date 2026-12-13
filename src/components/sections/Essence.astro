@@ -57,7 +57,7 @@ import { experienceMedia } from '../../data/experience';
   /* Height-aware editorial spread. Flow layout remains available for small
      viewports, browser zoom and enlarged text; nothing is clipped to 100vh. */
   .experience {
-    --experience-available: calc(100svh - max(88px, var(--focus-header-space, 78px)));
+    --experience-available: var(--chapter-height);
     padding-block:clamp(34px,5vw,72px);
   }
   .experience-wrap { container-type:inline-size; }
@@ -93,7 +93,7 @@ import { experienceMedia } from '../../data/experience';
   @media(min-width:1001px) and (min-height:500px) {
     .experience { --experience-pad:clamp(12px,2svh,30px); padding-block:var(--experience-pad); min-block-size:var(--experience-available); }
     .experience-wrap {
-      width:min(89vw, calc(var(--experience-available) * 2.3), 1920px);
+      width:var(--chapter-content-width);
       padding-inline:0; display:grid; grid-template-rows:auto auto auto auto;
       min-block-size:calc(var(--experience-available) - 2 * var(--experience-pad));
       align-content:space-between; gap:clamp(8px,1.1svh,16px);

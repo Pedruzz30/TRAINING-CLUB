@@ -664,11 +664,15 @@ test('discipline compact desktop spread keeps photo and principles aligned', asy
 });
 
 test('discipline content remains available without JS and when text is enlarged', async ({ browser, baseURL }) => {
-  const context=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:390,height:844}});
+  const context=await browser.newContext({baseURL,javaScriptEnabled:false,reducedMotion:'reduce',viewport:{width:390,height:844}});
   try {
     const page=await context.newPage();
+    await page.route('/', async route => {
+      const response=await route.fetch();
+      const html=await response.text();
+      await route.fulfill({response,body:html.replace('</head>','<style>html {font-size:150%;} #treinamento p {font-size:20px;}</style></head>')});
+    });
     await page.goto('/#treinamento');
-    await page.addStyleTag({content:'html {font-size: 150%;} #treinamento p {font-size:20px;}'});
     const section=page.locator('#treinamento');
     await expect(section.getByRole('heading',{name:'Disciplina.'})).toBeVisible();
     await expect(section.locator('.discipline-pillar')).toHaveCount(3);
@@ -679,4 +683,54 @@ test('discipline content remains available without JS and when text is enlarged'
     await expect(page).toHaveURL(/#fundador$/);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   } finally {await context.close();}
+});
+
+test('chapters share the FOCO canvas and available viewport height', async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  const sizes=info.project.name==='desktop' ? [[768,1024],[1024,600],[1366,625],[1920,1080],[2560,1440],[3840,2160]] : [[320,568],[390,844],[430,932]];
+  for (const [width,height] of sizes) {
+    await page.setViewportSize({width,height});
+    await page.goto('/');
+    await page.evaluate(()=>document.fonts.ready);
+    await expect(page.locator('html')).toHaveAttribute('data-chapter-layout','ready');
+    const metrics=await page.evaluate(()=>{
+      const hero=document.querySelector<HTMLElement>('.focus-wrap')!;
+      const hb=hero.getBoundingClientRect(), hs=getComputedStyle(hero);
+      const left=hb.left+parseFloat(hs.paddingLeft), right=hb.right-parseFloat(hs.paddingRight);
+      const available=innerHeight-document.querySelector('.nav')!.getBoundingClientRect().height;
+      return Array.from(document.querySelectorAll<HTMLElement>('main > section[id]')).map(section=>{
+        const wrap=section.querySelector<HTMLElement>(':scope > .wrap')!;
+        const b=wrap.getBoundingClientRect(), s=getComputedStyle(wrap);
+        return {id:section.id, aligned:Math.abs(b.left+parseFloat(s.paddingLeft)-left)<2 && Math.abs(b.right-parseFloat(s.paddingRight)-right)<2, height:section.getBoundingClientRect().height, available};
+      });
+    });
+    for (const m of metrics) {
+      expect(m.aligned,JSON.stringify({width,height,...m})).toBe(true);
+      expect(m.height,JSON.stringify(m)).toBeGreaterThanOrEqual(m.available-2);
+      if(width>=1001 && height>=600 && ['inicio','essencia','treinamento'].includes(m.id)) expect(m.height,JSON.stringify(m)).toBeLessThanOrEqual(m.available+64);
+    }
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+  }
+});
+
+test('native section assist aligns anchors below header and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/');
+  const root=page.locator('html');
+  await expect(root).toHaveAttribute('data-chapter-layout','ready');
+  await expect(root).toHaveCSS('scroll-snap-type','y proximity');
+  await expect(page.locator('#treinamento')).toHaveCSS('scroll-snap-stop','normal');
+  await page.locator('.focus-actions .btn').click();
+  await expect(page).toHaveURL(/#essencia$/);
+  await expect.poll(()=>page.evaluate(()=>Math.abs(document.querySelector('#essencia')!.getBoundingClientRect().top-document.querySelector('.nav')!.getBoundingClientRect().bottom))).toBeLessThan(3);
+  await page.evaluate(()=>{
+    const section=document.querySelector('#treinamento')!;
+    const header=document.querySelector('.nav')!.getBoundingClientRect().height;
+    window.scrollTo({top:scrollY+section.getBoundingClientRect().top-header-16,behavior:'instant'});
+  });
+  await expect.poll(()=>page.evaluate(()=>Math.abs(document.querySelector('#treinamento')!.getBoundingClientRect().top-document.querySelector('.nav')!.getBoundingClientRect().bottom))).toBeLessThan(3);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(root).toHaveCSS('scroll-snap-type','none');
+  await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+  await expect.poll(()=>page.evaluate(()=>Math.abs(document.documentElement.scrollHeight-innerHeight-scrollY))).toBeLessThan(3);
 });
