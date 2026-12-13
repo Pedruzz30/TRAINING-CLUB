@@ -637,3 +637,46 @@ test('discipline spread preserves anchors, readable geometry and conceptual labe
     await expect(section.locator('.discipline-heading')).toHaveCSS('opacity','1');
   }
 });
+
+test('discipline compact desktop spread keeps photo and principles aligned', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'Desktop composition');
+  await page.emulateMedia({ reducedMotion:'reduce' });
+  for (const viewport of [{width:1366,height:768},{width:1920,height:1080}]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/#treinamento');
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = await page.locator('#treinamento').evaluate(el => {
+      const b = (s:string) => el.querySelector(s)!.getBoundingClientRect();
+      const image=b('.discipline-photo'), figure=b('.discipline-figure'), pillars=b('.discipline-pillars');
+      const heading=b('.discipline-heading'), conclusion=b('.discipline-conclusion'), footer=b('.discipline-footer');
+      const header=document.querySelector('.nav')!.getBoundingClientRect();
+      return {
+        height:el.getBoundingClientRect().height, available:innerHeight-header.height,
+        photoFillsColumn:Math.abs(image.width-figure.width)<2,
+        topsAligned:Math.abs(image.top-pillars.top)<2,
+        heightsAligned:Math.abs(image.height-pillars.height)<28,
+        ordered:heading.bottom<=image.top+1 && Math.max(figure.bottom,pillars.bottom)<=conclusion.top+1 && conclusion.bottom<=footer.top+1,
+      };
+    });
+    expect(metrics.photoFillsColumn && metrics.topsAligned && metrics.heightsAligned && metrics.ordered, JSON.stringify(metrics)).toBe(true);
+    expect(metrics.height, JSON.stringify(metrics)).toBeLessThanOrEqual(metrics.available+64);
+  }
+});
+
+test('discipline content remains available without JS and when text is enlarged', async ({ browser, baseURL }) => {
+  const context=await browser.newContext({baseURL,javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try {
+    const page=await context.newPage();
+    await page.goto('/#treinamento');
+    await page.addStyleTag({content:'html {font-size: 150%;} #treinamento p {font-size:20px;}'});
+    const section=page.locator('#treinamento');
+    await expect(section.getByRole('heading',{name:'Disciplina.'})).toBeVisible();
+    await expect(section.locator('.discipline-pillar')).toHaveCount(3);
+    const last=section.getByRole('link',{name:'Respeite o processo.'});
+    await last.focus();
+    await expect(last).toBeVisible();
+    await last.click();
+    await expect(page).toHaveURL(/#fundador$/);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  } finally {await context.close();}
+});
