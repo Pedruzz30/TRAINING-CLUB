@@ -10,6 +10,8 @@ test('brand, preview indexing, images and anchors', async ({ page }) => {
 
   await expect(page).toHaveTitle(/LUCAND/);
   await expect(page.locator('h1')).toContainText('A EVOLUÇÃO');
+  await expect(page.locator('.focus-hero .focus-mark')).toHaveCount(0);
+  await expect(page.locator('.nav .brand')).toBeVisible();
 
   await expect(page.locator('meta[name="robots"]'))
     .toHaveAttribute('content', 'noindex,nofollow');
