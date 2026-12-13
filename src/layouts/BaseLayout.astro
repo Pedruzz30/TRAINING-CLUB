@@ -9,7 +9,6 @@ import '../styles/editorial.css';
 import '../styles/athletic-editorial.css';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
-import PreviewBanner from '../components/layout/PreviewBanner.astro';
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -20,7 +19,6 @@ import PreviewBanner from '../components/layout/PreviewBanner.astro';
 </head>
 <body>
 <a class="skip" href="#principal">Pular para o conteúdo</a>
-{site.preview && <PreviewBanner />}
 <Header />
 <main id="principal"><slot /></main>
 <Footer />

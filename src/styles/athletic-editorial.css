@@ -1,4 +1,13 @@
 /* FOCO: asymmetric campaign with a shared photographic floor plane. */
+body:has(.focus-hero) {
+  --focus-available-height: calc(100svh - var(--focus-header-space, 78px));
+  /* Keep editorial breathing room separate from the artwork's scale. */
+  --focus-editorial-room: 32px;
+}
+
+@media (min-width: 701px) {
+  .focus-hero { --focus-footer-room: var(--focus-editorial-room); }
+}
 .focus-hero {
   --focus-top-padding: clamp(14px, 2svh, 30px);
   --focus-wrap-width: calc(min(100vw, var(--max)) - 2 * var(--pad));
@@ -51,8 +60,8 @@
   display: grid;
   grid-template-rows: auto minmax(180px, 1fr) auto auto;
   min-height: min(
-    calc(100svh - var(--focus-header-space, 118px) - var(--focus-top-padding)),
-    calc(180px + var(--focus-wrap-width) * .36)
+    calc(var(--focus-available-height) - var(--focus-top-padding)),
+    calc(180px + var(--focus-wrap-width) * .36 + var(--focus-footer-room, 0px))
   );
 }
 
@@ -115,19 +124,24 @@
 .focus-mark {
   position: absolute;
   z-index: 0;
-  inset: 7% 0 auto auto;
+  inset: 7% -3.25% auto auto;
   width: 29%;
   height: 81%;
   color: var(--sage);
-  opacity: .27;
+  opacity: .10;
   pointer-events: none;
 }
+@media (min-width: 1001px) {
+  .focus-mark path { stroke-width: .5; }
+}
+
 .focus-stage-note {
   position: absolute;
   z-index: 2;
   right: 0;
   bottom: 8px;
-  color: var(--sage);
+  color: var(--ivory);
+  font-size: .6875rem;
   pointer-events: none;
 }
 .focus-stage-note::before {
@@ -144,7 +158,7 @@
   position: absolute;
   z-index: 1;
   bottom: calc(var(--focus-ground-inset) + var(--focus-air-gap));
-  left: 69%;
+  left: 67.75%;
   width: calc(var(--focus-runner-height) * 1199 / 1312);
   height: var(--focus-runner-height);
   transform: translateX(-50%);
@@ -185,23 +199,25 @@
 .focus-accent { color: var(--sage); }
 .focus-copy h1 {
   font-size: clamp(2rem, min(4.1vw, 6.6svh), 3.5rem);
-  line-height: .96;
-  letter-spacing: -.02em;
+  line-height: .98;
+  letter-spacing: -.012em;
   overflow-wrap: anywhere;
 }
 
 .focus-copy p {
   margin: .45em 0 0;
   color: var(--ivory);
-  font-size: clamp(.8125rem, 1.1vw, .9375rem);
-  line-height: 1.5;
+  font-size: clamp(.875rem, 1.25vw, 1.0625rem);
+  font-weight: 550;
+  line-height: 1.48;
+  text-wrap: pretty;
 }
 
 .focus-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px clamp(12px, 1.8vw, 26px);
+  gap: 8px clamp(10px, 1.32vw, 22px);
 }
 
 .focus-actions .btn {
@@ -213,22 +229,27 @@
 .focus-history {
   min-height: 44px;
   align-items: center;
-  padding-block: 8px;
+  justify-content: space-between;
+  padding: 8px 12px;
   color: var(--sage);
-  border-color: var(--editorial-rule);
-  transition: color var(--duration-fast), border-color var(--duration-fast);
+  border: 1px solid color-mix(in srgb, var(--sage) 60%, transparent);
+  transition: color var(--duration-fast), border-color var(--duration-fast), background var(--duration-fast);
 }
 
 .focus-history:hover {
   color: var(--ivory);
   border-color: currentColor;
+  background: var(--forest);
   opacity: 1;
 }
+
+.focus-history:active { background: var(--ivy); }
 
 .focus-footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 8px;
+  margin-block-start: var(--focus-footer-room, 0px);
   padding-block: 4px clamp(6px, 1.2svh, 14px);
 }
 
@@ -259,36 +280,173 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .focus-scroll:hover svg { transform: translateY(2px); }
-  .focus-actions .btn:active { transform: translateY(1px); }
+  .focus-actions .btn:hover { transform: translateY(-1px); }
+  .focus-actions .btn:active { transform: translateY(0); }
+  .focus-history:hover svg { transform: translateX(3px); }
 }
 
 @media (min-width: 1200px) {
   .focus-caption { gap: 12px clamp(20px, 2vw, 36px); }
   .focus-copy {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     align-items: center;
     column-gap: clamp(12px, 1.6vw, 24px);
   }
-  .focus-copy h1 { font-size: clamp(2rem, min(3.1vw, 5.5svh), 3rem); }
+  .focus-copy h1 { font-size: clamp(2rem, min(3.3vw, 6.2svh), 3.125rem); }
   .focus-copy p {
     margin: 0;
     border-left: 1px solid var(--editorial-rule);
     padding-left: clamp(12px, 1.6vw, 24px);
-    max-width: 290px;
+    max-width: 368px;
+    min-block-size: 67.5px;
+    align-content: center;
   }
 }
 @media (max-width: 1000px) {
-  .focus-mark { opacity: .16; }
+  .focus-mark { right: 0; opacity: .16; }
   .focus-stage-note { display: none; }
 }
 @media (min-width: 701px) and (max-height: 800px) {
   .focus-hero { --focus-top-padding: 10px; }
-  .focus-copy h1 { font-size: clamp(2rem, min(3.5vw, 5.9svh), 3rem); }
+  .focus-copy h1 { font-size: clamp(2rem, min(3.7vw, 6.2svh), 3.125rem); }
 }
 
-@media (min-width: 1001px) and (max-height: 800px) {
+@media (min-width: 701px) and (max-width: 1199px) {
+  .focus-copy p {
+    font-size: clamp(.8125rem, 1.1vw, .9375rem);
+    line-height: 1.5;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1300px) {
   .focus-copy-break { display: none; }
+  .focus-copy p { min-block-size: 0; }
+}
+
+/* Enlarge the approved 1366 ? 625 layout: 1216px of artwork, 347px of stage. */
+@media (min-width: 1440px) and (min-height: 801px) {
+  body:has(.focus-hero) {
+    --focus-scene-width: min(
+      var(--focus-scene-width-limit, 89vw),
+      max(1216px, calc((var(--focus-available-height) - var(--focus-editorial-room)) * 1216 / 524))
+    );
+  }
+
+  body:has(.focus-hero) .nav-inner,
+  .focus-wrap {
+    width: var(--focus-scene-width);
+    padding-inline: 0;
+  }
+
+  .focus-hero {
+    --focus-top-padding: calc(var(--focus-scene-width) * 10 / 1216);
+    --focus-footer-room: 0px;
+  }
+
+  .focus-wrap {
+    --focus-unit: calc(100cqw / 1216);
+    container-type: inline-size;
+    min-height: calc(var(--focus-available-height) - var(--focus-top-padding));
+    /* Keep the stage and caption together, with most spare height below them. */
+    grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 3fr) auto;
+  }
+
+  .focus-stage {
+    grid-row: 3;
+    aspect-ratio: 1216 / 347;
+    --focus-ground-inset: calc(4 * var(--focus-unit));
+    --focus-air-gap: calc(3.47 * var(--focus-unit));
+    --focus-runner-height: calc(
+      100cqh - var(--focus-ground-inset) - var(--focus-air-gap) - var(--focus-unit)
+    );
+  }
+
+  .focus-backdrop {
+    --focus-photo-width: min(100vw, calc(1366 * var(--focus-unit)));
+    --focus-floor-bleed: calc(52 * var(--focus-unit));
+    top: calc(-70 * var(--focus-unit));
+  }
+
+  .focus-floor-shadow { height: calc(17.35 * var(--focus-unit)); }
+  .runner-artwork {
+    filter: drop-shadow(
+      calc(4 * var(--focus-unit)) calc(7 * var(--focus-unit)) calc(10 * var(--focus-unit)) #151c1738
+    );
+  }
+
+  .focus-wrap :is(.eyebrow, .micro) { font-size: max(.625rem, calc(10 * var(--focus-unit))); }
+  .focus-masthead { padding-bottom: calc(8 * var(--focus-unit)); }
+  .focus-masthead .eyebrow { gap: calc(12 * var(--focus-unit)); }
+  .focus-masthead .eyebrow::before { width: calc(23 * var(--focus-unit)); }
+  .focus-wrap .focus-stage-note {
+    bottom: calc(8 * var(--focus-unit));
+    font-size: max(.6875rem, calc(11 * var(--focus-unit)));
+  }
+  .focus-stage-note::before {
+    width: calc(22 * var(--focus-unit));
+    margin-right: calc(8 * var(--focus-unit));
+  }
+
+  .focus-caption {
+    grid-row: 4;
+    padding-top: calc(10 * var(--focus-unit));
+    column-gap: calc(27.32 * var(--focus-unit));
+  }
+
+  .focus-copy { column-gap: calc(21.86 * var(--focus-unit)); }
+  .focus-copy h1 { font-size: max(2.421875rem, calc(38.75 * var(--focus-unit))); }
+  .focus-copy p {
+    max-width: calc(368 * var(--focus-unit));
+    min-block-size: calc(67.5 * var(--focus-unit));
+    padding-left: calc(21.86 * var(--focus-unit));
+    font-size: max(1.0625rem, calc(17 * var(--focus-unit)));
+  }
+
+  .focus-actions { column-gap: calc(18 * var(--focus-unit)); }
+  .focus-actions :is(.btn, .text-link) {
+    min-height: max(44px, calc(44 * var(--focus-unit)));
+    font-size: max(.75rem, calc(12 * var(--focus-unit)));
+  }
+
+  .focus-actions .btn {
+    padding: calc(12 * var(--focus-unit)) calc(18 * var(--focus-unit));
+    gap: calc(30 * var(--focus-unit));
+    border-width: var(--focus-unit);
+    border-left-width: calc(3 * var(--focus-unit));
+  }
+
+  .focus-history {
+    padding: calc(8 * var(--focus-unit)) calc(12 * var(--focus-unit));
+    gap: calc(13 * var(--focus-unit));
+    border-width: var(--focus-unit);
+  }
+
+  .focus-actions svg { height: auto; }
+  .focus-actions .btn svg { width: calc(17 * var(--focus-unit)); }
+  .focus-history svg { width: calc(15 * var(--focus-unit)); }
+  .focus-footer {
+    grid-row: 6;
+    gap: calc(8 * var(--focus-unit));
+    padding-block: calc(4 * var(--focus-unit)) calc(7.5 * var(--focus-unit));
+  }
+
+  .focus-scroll {
+    width: max(44px, calc(44 * var(--focus-unit)));
+    height: max(44px, calc(44 * var(--focus-unit)));
+  }
+
+  .focus-scroll svg {
+    width: calc(32 * var(--focus-unit));
+    height: calc(32 * var(--focus-unit));
+    padding: calc(6 * var(--focus-unit));
+  }
+}
+
+/* Tall desktop viewports can spend more of their spare height on the scene. */
+@media (min-width: 1600px) and (min-height: 1000px) {
+  body:has(.focus-hero) { --focus-scene-width-limit: 92vw; }
+  .focus-wrap { grid-template-rows: auto minmax(0, 1fr) auto auto minmax(0, 2.5fr) auto; }
 }
 
 @media (max-width: 700px) {
@@ -315,14 +473,15 @@
   .focus-mark { inset: 34% 0 auto auto; width: 53%; height: 55%; opacity: .17; }
   .focus-background { object-position: 59% bottom; }
   .focus-caption { grid-template-columns: minmax(0, 1fr); }
-  .focus-actions .btn { gap: 16px; padding-inline: 13px; }
+  .focus-actions .btn { gap: 12px; padding-inline: 11px; }
+  .focus-history { padding-inline: 9px; }
   .focus-copy h1 { font-size: clamp(2rem, 9vw, 3.25rem); }
-  .focus-copy-break { display: none; }
+  .focus-copy p { font-size: 1rem; text-wrap: balance; }
   .focus-footer .micro { font-size: 9px; }
 }
 
 @media (max-width: 360px) {
-  .focus-actions .btn { width: 100%; }
+  .focus-actions :is(.btn, .focus-history) { width: 100%; }
 }
 
 .editorial-index { background:var(--sage); color:var(--ivy); border:0; }

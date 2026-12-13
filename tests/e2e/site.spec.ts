@@ -1,7 +1,7 @@
 
 import { test, expect } from '@playwright/test';
 
-test('brand, preview, images and anchors', async ({ page }) => {
+test('brand, preview indexing, images and anchors', async ({ page }) => {
   const errors: string[] = [];
 
   page.on('pageerror', error => errors.push(error.message));
@@ -13,6 +13,8 @@ test('brand, preview, images and anchors', async ({ page }) => {
 
   await expect(page.locator('meta[name="robots"]'))
     .toHaveAttribute('content', 'noindex,nofollow');
+  await expect(page.getByText(/pr.via conceitual da marca/i)).toHaveCount(0);
+  expect(await page.locator('.nav').evaluate(el => el.getBoundingClientRect().top)).toBe(0);
 
   for (const id of [
     'inicio',
@@ -329,9 +331,13 @@ test('desktop FOCO fits the actual browser height and keeps both actions visible
       };
     }), { message: 'Hero at ' + width + 'x' + height }).toEqual({ noOverflow: true, fits: true, actionsFit: true, stageFits: true, noOverlap: true });
   }
-  // Re-measure a changing announcement without navigation or reload.
+  // A change to the header border box must be observed without reloading.
   await page.setViewportSize({ width: 1366, height: 700 });
-  await page.locator('.preview').evaluate((el: HTMLElement) => { el.style.paddingBlock = '20px'; });
+  await page.locator('.nav').evaluate((el: HTMLElement) => { el.style.paddingBlock = '10px'; });
+  await expect.poll(() => page.locator('.nav').evaluate(el => ({
+    actual: el.getBoundingClientRect().height,
+    measured: parseFloat(getComputedStyle(document.body).getPropertyValue('--focus-header-space')),
+  }))).toEqual({ actual: 98, measured: 98 });
   await expect.poll(() => page.evaluate(() => document.querySelector('.focus-hero')!.getBoundingClientRect().bottom <= innerHeight + 2)).toBe(true);
 });
 
@@ -421,7 +427,8 @@ test('FOCO glyph ink and runner alpha stay inside the stage', async ({ page }, i
       const photo = background.getBoundingClientRect();
       const shadow = document.querySelector('.focus-floor-shadow')!.getBoundingClientRect();
       const floorY = photo.bottom - photo.height * .09;
-      const shoeGap = floorY - (originY + bottom * scale);
+      const sceneScale = Math.max(1, stage.width / 1216);
+      const shoeGap = (floorY - (originY + bottom * scale)) / sceneScale;
       const shoeX = originX + (soleLeft + soleRight) * scale / 2;
       const shadowOffset = shadow.left + shadow.width / 2 - shoeX;
       const glyphHeight = Math.max(...glyphCorners.map(p => p.y)) - Math.min(...glyphCorners.map(p => p.y));

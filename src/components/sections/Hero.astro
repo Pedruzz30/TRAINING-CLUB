@@ -44,20 +44,15 @@ import RunnerArtwork from '../ui/RunnerArtwork.astro';
 </section>
 
 <script>
-  const hero = document.querySelector<HTMLElement>('.focus-hero');
-  if (hero) {
-    const header = document.querySelector<HTMLElement>('.nav');
-    const preview = document.querySelector<HTMLElement>('.preview');
+  const header = document.querySelector<HTMLElement>('.nav');
+  if (header) {
     const measure = () => {
-      const height = (header?.getBoundingClientRect().height ?? 0) +
-        (preview?.getBoundingClientRect().height ?? 0);
-      hero.style.setProperty('--focus-header-space', Math.ceil(height) + 'px');
+      document.body.style.setProperty('--focus-header-space', header.getBoundingClientRect().height + 'px');
     };
     measure();
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(measure);
-      if (header) observer.observe(header, { box: 'border-box' });
-      if (preview) observer.observe(preview, { box: 'border-box' });
+      observer.observe(header, { box: 'border-box' });
     } else {
       window.addEventListener('resize', measure, { passive: true });
     }

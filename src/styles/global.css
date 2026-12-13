@@ -23,8 +23,6 @@ svg{display:block}
 .btn-outline:hover{background:var(--ivory);color:var(--ivy)}
 .skip{position:fixed;top:8px;left:8px;z-index:100;background:var(--ivory);color:var(--ivy);padding:12px;transform:translateY(-150%)}
 .skip:focus{transform:none}
-.preview{background:var(--sage);color:var(--ivy);display:flex;align-items:center;justify-content:center;gap:9px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;padding:9px;text-align:center}
-.preview span{width:6px;height:6px;background:var(--ivy);border-radius:50%}
 .nav{position:sticky;top:0;z-index:20;background:rgba(21,28,23,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;height:77px;gap:24px}
 .brand{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
@@ -151,7 +149,7 @@ to{opacity:1;transform:scale(1)}
 .train-card{min-height:300px;padding:22px}
 .record{min-height:430px}
 }
-@media(max-width:700px){.preview{font-size:9px;letter-spacing:.07em;padding:8px 12px}
+@media(max-width:700px){
 .nav-inner{height:66px}
 .menu{display:flex}
 .links{display:none;position:absolute;top:66px;left:0;right:0;background:var(--ivy);padding:24px var(--pad) 30px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}

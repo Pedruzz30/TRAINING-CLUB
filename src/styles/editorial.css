@@ -13,7 +13,42 @@
 .nav { background: #151c17f5; }
 .nav .links a { position: relative; }
 .nav .links a[aria-current="location"]::after { content: ""; height: 2px; position: absolute; left: 0; right: 0; bottom: -7px; background: var(--sage); }
-.nav .brand .mark { flex: none; }
+.nav .brand { gap: 11px; }
+.nav .brand .mark { flex: none; width: 49.5px; height: auto; }
+.nav .brand .wordmark { font-size: 25.3px; }
+.nav .brand .wordmark small { font-size: 8.8px; margin-top: 6.6px; }
+.nav .links a:hover:not([aria-current]) {
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+.nav .links a:active { color: var(--sage); }
+
+.nav .nav-cta {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--sage) 60%, transparent);
+  color: var(--ivory);
+}
+
+.nav .nav-cta:hover {
+  background: var(--forest);
+  border-color: var(--sage);
+  transform: none;
+}
+
+.nav .nav-cta:active { background: var(--ivy); }
+
+@media (max-width: 700px) {
+  .nav .brand .mark { width: 44px; }
+  .nav .brand .wordmark { font-size: 22px; }
+}
+
+@media (min-width: 1001px) {
+  .nav .brand { gap: 12.1px; }
+  .nav .brand .mark { width: 60.5px; }
+  .nav .brand .wordmark { font-size: 30.25px; }
+  .nav .brand .wordmark small { font-size: 9.68px; margin-top: 7.26px; }
+}
+
 
 /* Campaign */
 .editorial-hero { min-height: max(650px, min(930px, calc(100svh - 107px))); align-items: end; background: var(--ivy); }

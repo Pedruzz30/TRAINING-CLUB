@@ -9,7 +9,7 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
       [1024, 600], [1280, 720], [1366, 625], [1366, 768], [1440, 900], [1536, 730],
       [1920, 900], [1920, 1080], [2560, 1440], [3440, 1440], [3840, 2160], [768, 1024],
     ]
-    : [[320, 568], [390, 844], [430, 932]];
+    : [[320, 568], [360, 640], [390, 844], [412, 915], [430, 932]];
   const metrics = [];
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -50,6 +50,9 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
         viewport: { width: innerWidth, height: innerHeight, dpr: devicePixelRatio },
         hero: rect('.focus-hero'), stage: rect('.focus-stage'),
         word: rect('.focus-word'), athlete: rect('.runner-artwork'),
+        mark: rect('.focus-mark'), caption: rect('.focus-caption'),
+        brand: rect('.nav .brand'), navAction: rect('.nav .nav-cta'),
+        headline: rect('#hero-title'), description: rect('.focus-copy p'),
         primaryAction: rect('.focus-actions .btn'), secondaryAction: rect('.focus-history'),
         scrollAction: rect('.focus-scroll'), images,
         horizontalOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
@@ -65,4 +68,33 @@ test('capture production FOCO for visual review', async ({ page }, info) => {
   }
   await writeFile(info.outputPath('hero-metrics.json'), JSON.stringify(metrics, null, 2), 'utf8');
   expect(errors).toEqual([]);
+  if (info.project.name === 'desktop') {
+    const compact = metrics.find(({ viewport }) => viewport.width === 1366 && viewport.height === 625)!;
+    for (const wide of metrics.filter(({ viewport }) => viewport.width >= 1440 && viewport.height >= 801)) {
+      const label = `${wide.viewport.width}x${wide.viewport.height}`;
+      const scale = wide.stage.width / compact.stage.width;
+      expect(scale, label).toBeGreaterThan(1);
+      expect(Math.abs(wide.hero.bottom - wide.viewport.height), label).toBeLessThanOrEqual(2);
+      expect(Math.abs(wide.brand.x - wide.stage.x), label).toBeLessThan(1);
+      expect(Math.abs(wide.navAction.x + wide.navAction.width - wide.stage.x - wide.stage.width), label).toBeLessThan(1);
+      expect(Math.abs(wide.stage.height / scale - compact.stage.height), label).toBeLessThan(1);
+      for (const key of ['word', 'athlete', 'mark', 'caption', 'headline', 'description',
+        'primaryAction', 'secondaryAction'] as const) {
+        const actual = wide[key];
+        const reference = compact[key];
+        const error = Math.max(
+          Math.abs((actual.x - wide.stage.x) / scale - (reference.x - compact.stage.x)),
+          Math.abs((actual.y - wide.stage.y) / scale - (reference.y - compact.stage.y)),
+          Math.abs(actual.width / scale - reference.width),
+          Math.abs(actual.height / scale - reference.height),
+        );
+        expect(error, `${label} ${key} proportional layout`).toBeLessThan(3);
+      }
+      const scrollInset = ({ hero, scrollAction }: typeof compact) => hero.bottom - scrollAction.bottom;
+      expect(Math.abs(scrollInset(wide) / scale - scrollInset(compact)), label).toBeLessThan(1);
+      expect(Math.abs(wide.scrollAction.x + wide.scrollAction.width / 2 - wide.viewport.width / 2), label).toBeLessThan(1);
+      const soleGap = ({ floor }: typeof compact) => floor.shadowY - floor.runnerBoxBottom;
+      expect(Math.abs(soleGap(wide) / scale - soleGap(compact)), label).toBeLessThan(1);
+    }
+  }
 });

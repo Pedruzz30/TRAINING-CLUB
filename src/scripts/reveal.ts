@@ -14,12 +14,14 @@ export function initReveal(): void {
     let intro: gsap.core.Timeline | undefined;
     // Do not replay the opening on deep links or restored scroll positions.
     if (hero && !location.hash && scrollY < 80) {
+      const mark = hero.querySelector<SVGElement>('.focus-mark');
+      const markOpacity = mark ? getComputedStyle(mark).opacity : 1;
       intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
       intro.fromTo('.focus-masthead > span', { y: 5, opacity: .7 },
         { y: 0, opacity: 1, duration: .32, stagger: .04, clearProps: 'transform,opacity' }, 0)
         .fromTo('.focus-word', { clipPath: 'inset(16% 0 16% 0)', opacity: .65 },
           { clipPath: 'inset(0%)', opacity: 1, duration: .62, clearProps: 'clipPath,opacity' }, .08)
-        .fromTo('.focus-mark', { opacity: 0 }, { opacity: .27, duration: .65, clearProps: 'opacity' }, .12)
+        .fromTo('.focus-mark', { opacity: 0 }, { opacity: markOpacity, duration: .65, clearProps: 'opacity' }, .12)
         .fromTo('.focus-athlete', { opacity: .6 },
           { opacity: 1, duration: .58, clearProps: 'opacity' }, .18)
         .fromTo('.hero-line', { y: 8, opacity: .72 },
