@@ -167,3 +167,15 @@ test('expressive desktop motion deepens the scene while reduced motion restores 
   await expect(word).toHaveCSS('transform', 'none');
   await expect(word).toHaveCSS('clip-path', 'none');
 });
+
+
+test('Hero staging fails open when the animation module cannot load', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.route('**/*', route => route.request().resourceType() === 'script'
+    ? route.abort() : route.continue());
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).not.toHaveAttribute('data-hero-pending');
+  await expect(page.locator('.focus-word')).toHaveCSS('clip-path', 'none');
+  await expect(page.locator('.runner-artwork')).toHaveCSS('opacity', '1');
+  await expect(page.locator('#inicio').getByRole('link', { name: 'Conheça o clube' })).toBeVisible();
+});

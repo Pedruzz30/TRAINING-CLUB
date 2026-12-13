@@ -4,34 +4,33 @@ import { motion } from './tokens';
 export function enterHero(hero: HTMLElement): gsap.core.Timeline {
   const targets = gsap.utils.selector(hero);
   const desktop = matchMedia('(min-width: 1001px)').matches;
-  const travel = desktop ? motion.distance.deep : motion.distance.compact;
-  const { duration, ease, mask, stagger } = motion;
-  const intro = gsap.timeline({ defaults: { ease: ease.arrive } });
+  const travel = desktop ? 40 : 14;
+  const intro = gsap.timeline({ defaults: { ease: 'power2.out' } });
 
-  intro.addLabel('image', .025).addLabel('copy', .44)
+  // Match the early CSS pose, then reveal the typography and bring the intact
+  // athlete into the scene. No horizontal mask across her body.
+  intro.fromTo(targets('.focus-word'), {
+    clipPath: desktop ? 'inset(-5% -3% 60%)' : 'inset(-5% -3% 36%)',
+  }, {
+    clipPath: motion.mask.textOpen, duration: desktop ? 1.55 : 1.12,
+    ease: 'power2.inOut', immediateRender: true, clearProps: 'clipPath',
+  }, 0)
+    .fromTo(targets('.runner-artwork'), { x: -travel, opacity: .65 }, {
+      x: 0, opacity: 1, duration: desktop ? 1.32 : .96,
+      ease: 'power2.inOut', immediateRender: true, clearProps: 'transform,opacity',
+    }, desktop ? .34 : .22)
     .from(targets('.focus-masthead > span'), {
-      y: desktop ? 12 : 6, duration: duration.text, stagger: stagger.detail, clearProps: 'transform',
+      y: desktop ? 8 : 4, duration: .55, stagger: .06, clearProps: 'transform',
     }, 0)
-    .fromTo(targets('.focus-word'), {
-      clipPath: desktop ? 'inset(4% -2% 76%)' : 'inset(3% -2% 48%)',
-    }, {
-      clipPath: mask.textOpen, duration: duration.cinema, clearProps: 'clipPath',
-    }, 'image')
-    .fromTo(targets('.runner-artwork'), { x: -travel, clipPath: desktop ? 'inset(0 0 0 32%)' : 'inset(0 0 0 16%)' }, {
-      x: 0, clipPath: mask.imageOpen, duration: duration.image, clearProps: 'transform,clipPath',
-    }, 'image+=.22')
-    .from(targets('.focus-mark path'), {
-      opacity: .25, duration: duration.image, clearProps: 'opacity',
-    }, 'image+=.22')
     .from(targets('.focus-stage-note, .focus-art-label'), {
-      x: -motion.distance.compact, duration: duration.text, stagger: stagger.detail, clearProps: 'transform',
-    }, 'image+=.32')
+      x: -8, duration: .6, stagger: .06, clearProps: 'transform',
+    }, .48)
     .from(targets('.hero-line, .focus-copy p'), {
-      y: desktop ? 24 : 10, duration: duration.text, stagger: stagger.line, clearProps: 'transform',
-    }, 'copy')
+      y: desktop ? 16 : 8, duration: .72, stagger: .12, clearProps: 'transform',
+    }, desktop ? .72 : .46)
     .from(targets('.focus-actions svg'), {
-      x: -6, duration: duration.text, stagger: stagger.line, clearProps: 'transform',
-    }, 'copy+=.15');
+      x: -6, duration: .55, stagger: .08, clearProps: 'transform',
+    }, desktop ? .92 : .65);
   return intro;
 }
 

@@ -562,3 +562,15 @@ body:has(.focus-hero) {
     transition-duration:var(--duration-fast),var(--duration-fast),var(--motion-pointer);
   }
 }
+
+
+/* Fresh Hero opening: same initial artwork pose as enterHero(). No JS,
+   deep links, reloads, reduced motion and expired staging show the final scene. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-hero-pending] .focus-word { clip-path: inset(-5% -3% 36%); }
+  html[data-hero-pending] .runner-artwork { transform: translateX(-14px); opacity: .65; }
+  @media (min-width: 1001px) {
+    html[data-hero-pending] .focus-word { clip-path: inset(-5% -3% 60%); }
+    html[data-hero-pending] .runner-artwork { transform: translateX(-40px); }
+  }
+}

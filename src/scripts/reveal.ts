@@ -17,7 +17,8 @@ export function initReveal(): void {
   const initialHash = location.hash;
   const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   const preference = '(prefers-reduced-motion: no-preference)';
-  let openingAvailable = !initialHash && navigation?.type === 'navigate' && scrollY < 80;
+  // Never rewind an already painted Hero if the early staging deadline elapsed.
+  let openingAvailable = root.hasAttribute('data-hero-pending') && !initialHash && navigation?.type === 'navigate' && scrollY < 80;
   const played = new WeakSet<Element>();
 
   media.add(preference, context => {
@@ -82,6 +83,7 @@ export function initReveal(): void {
       hero.dataset.motionOpening = '';
       running.set(hero, timeline);
     }
+    root.removeAttribute('data-hero-pending');
 
     const finishFocused = (event: FocusEvent) => {
       if (!(event.target instanceof Element)) return;
@@ -141,6 +143,7 @@ export function initReveal(): void {
   });
 
   // A change from initially reduced motion must never launch a late opening.
+  root.removeAttribute('data-hero-pending');
   openingAvailable = false;
   window.addEventListener('pagehide', event => { if (!event.persisted) media.revert(); });
 }
