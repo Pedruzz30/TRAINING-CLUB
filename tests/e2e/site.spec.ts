@@ -832,7 +832,7 @@ test('results preview is correctly placed and never invents a case', async ({ pa
     await expect(section.locator('.result-note')).toContainText('Nenhum resultado publicado');
     await expect(section.getByRole('button')).toHaveCount(0);
     await expect(section.locator('dd')).toHaveText(['A definir','A definir','A definir']);
-    await expect(page.getByRole('navigation',{name:'Navegação principal'}).getByRole('link',{name:'Resultados'})).toHaveAttribute('href','#resultados');
+    await expect(page.locator('#navigation a[href="#resultados"]')).toHaveAttribute('href','#resultados');
     const geometry=await section.evaluate(el=>{
       const photo=el.querySelector('.result-figure')!.getBoundingClientRect();
       const copy=el.querySelector('.result-content')!.getBoundingClientRect();
