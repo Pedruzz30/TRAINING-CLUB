@@ -238,7 +238,7 @@ test('GSAP activates, reveals sections and respects a live reduced-motion change
 test('headings and content are visible on deep links', async ({ page }) => {
   await page.goto('/#fundador');
   await expect(page.locator('#fundador h2')).toBeVisible();
-  await expect(page.locator('#fundador h2')).toContainText('próximo nível');
+  await expect(page.locator('#fundador h2')).toHaveText(/Lucas\s*André\./i);
 });
 
 test('editorial layout fits common viewport widths', async ({ page }) => {
@@ -758,4 +758,26 @@ test('soft assist configuration is available on mobile and disabled for reduced 
   await expect(root).toHaveCSS('scroll-snap-type','none');
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(root).not.toHaveAttribute('data-scroll-assist','soft');
+});
+
+test('founder preview reserves a portrait without inventing a biography or records', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const [width,height] of [[320,568],[390,844],[768,1024],[1366,625],[1920,1080],[2560,1440]]) {
+    await page.setViewportSize({width,height});
+    await page.goto('/#fundador');
+    await page.evaluate(()=>document.fonts.ready);
+    const section=page.locator('#fundador');
+    await expect(section.getByRole('heading',{level:2})).toHaveText(/Lucas\s*André\./i);
+    await expect(section.locator('.portrait-frame')).toHaveAttribute('data-portrait','pending');
+    await expect(section.locator('.founder-pending')).toContainText('a definir');
+    await expect(section.locator('.archive-card')).toHaveCount(0);
+    await expect(section.getByRole('link',{name:'Conheça o Lucas no Instagram'})).toHaveAttribute('href',/^https:\/\/www\.instagram\.com\//);
+    const geometry=await section.evaluate(el=>{
+      const b=(s:string)=>el.querySelector(s)!.getBoundingClientRect();
+      const portrait=b('.founder-portrait'),profile=b('.founder-profile'),signature=b('.founder-signature');
+      return {stacked:profile.top>=portrait.bottom-1,sideBySide:profile.left>=portrait.right-1,signatureBelow:signature.top>=Math.max(portrait.bottom,profile.bottom)-1, fits:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1};
+    });
+    expect(geometry.fits && geometry.signatureBelow,JSON.stringify(geometry)).toBe(true);
+    expect(width<=700?geometry.stacked:geometry.sideBySide).toBe(true);
+  }
 });
