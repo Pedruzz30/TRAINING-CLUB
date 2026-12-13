@@ -2,10 +2,10 @@
 
 Prévia institucional Athletic Heritage. Não é oferta comercial.
 
-## Executar (Node.js 22.12+; preferir o último patch da linha 22)
+## Executar (Node.js 22.23.4 ou posterior)
 
 ```powershell
-npm.cmd install
+npm.cmd ci
 npm.cmd run dev -- --host 0.0.0.0
 ```
 
@@ -32,7 +32,13 @@ Astro Check, build e Playwright. Para visualizar o build: `npm.cmd run preview -
 - tests/e2e: regressões
 - .github/workflows: CI (se disponível)
 
-Versão 0.4.0: Astro 6, TypeScript, GSAP/ScrollTrigger, fontes locais via Fontsource e design tokens Athletic Heritage. Preservamos a main até validação. O primeiro npm install gera ou atualiza package-lock.json; versioná-lo após validação. A CI usa npm ci quando o lockfile existe; sem ele, usa npm install e sinaliza a ausência. Antes de publicar, confirmar nome, marca, conteúdo, autorização de imagens, contato, endereço, horários, modalidades e SEO. Manter noindex até aprovação.
+O projeto usa Astro 7, TypeScript, GSAP/ScrollTrigger, fontes locais via Fontsource e design tokens Athletic Heritage. O lockfile é versionado e a CI instala com `npm ci`. Os arquivos preparados para hospedagem estática ficam em `dist/`.
+
+## Apresentação e lançamento
+
+O build padrão mantém `noindex,nofollow`. O `robots.txt` permite que o crawler leia essa diretiva e não anuncia sitemap. Após aprovação editorial e de publicação, configure `LUCAND_SITE_URL` com a origem HTTPS definitiva e `LUCAND_PUBLIC=true` apenas no contexto de produção. O build exige uma origem quando o modo público é ativado. Ele então emite canonical, metadados sociais com URLs absolutas e sitemap. Confirme as autorizações de imagens e os dados reais da instituição antes dessa transição.
+
+Veja o [relatório da Fase 02](docs/phase-02-audit.md), o [plano de movimento](docs/gsap-phase-03.md) e o [relatório de implementação da Fase 03](docs/phase-03-motion-report.md).
 
 ## Desenvolvimento e testes simultâneos
 
@@ -48,4 +54,4 @@ Redesign editorial 0.4.0 implementado: hero, essência, filosofia, fundador, con
 
 ## Produção audiovisual — V0.5 (pré-produção)
 
-O storyboard e os prompts de geração estão em [docs/flow-production.md](docs/flow-production.md). Começar pela Hero desktop, validar antes de gerar outras cenas. O script `node scripts/prepare-media.mjs desktop|mobile <master.mp4>` usa FFmpeg/ffprobe no PATH para gerar os dois formatos de entrega. A aplicação continua em 0.4.0 e em modo imagem até receber vídeos aprovados; não habilitar arquivos inexistentes.
+O storyboard e os prompts de geração estão em [docs/flow-production.md](docs/flow-production.md). Começar pela Hero desktop e validar antes de gerar outras cenas. O script `node scripts/prepare-media.mjs desktop|mobile <master.mp4>` usa FFmpeg/ffprobe no PATH para gerar os dois formatos de entrega. A Hero atual usa imagens estáticas. A integração de vídeo depende da entrega e aprovação da mídia.

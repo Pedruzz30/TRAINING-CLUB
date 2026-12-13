@@ -1,0 +1,64 @@
+/* Shared chapter frame — derive the canvas from the approved FOCO composition.
+   Use minimum sizes, never fixed-height clipping. Long content can expand. */
+:root {
+  --focus-header-space: 78px;
+  --chapter-height: max(0px, calc(100svh - var(--focus-header-space)));
+  scroll-padding-top: var(--focus-header-space);
+}
+body {
+  --chapter-content-width: var(--focus-scene-width, calc(min(100vw, var(--max)) - 2 * var(--pad)));
+}
+@media (max-width:700px) {
+  :root { --focus-header-space: 67px; }
+}
+main > section[id] {
+  min-block-size: var(--chapter-height);
+}
+/* The footer is not a slide; the end of the page remains freely reachable. */
+main > section[id] > .wrap:not(.focus-wrap) {
+  width: var(--chapter-content-width);
+  max-width: 100%;
+  padding-inline: 0;
+}
+/* The browser scrolls normally; the optional JS assist only eases the final
+   small correction. Disable native snapping so it cannot fight that motion. */
+html { scroll-snap-type: none; }
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior: auto; }
+}
+/* Preserve the existing Hero artwork scale. Fill any remaining frame space
+   without resizing or cropping the word / runner layers. */
+@media (min-width:701px) {
+  .focus-hero { min-block-size: var(--chapter-height); }
+}
+/* Later chapters use the same frame and can grow if their contents require it. */
+@media (min-width:1001px) and (min-height:500px) {
+  :is(.editorial-founder,.editorial-manifesto,.editorial-faq) {
+    --chapter-pad: clamp(12px,2svh,30px);
+    padding-block: var(--chapter-pad);
+    display: flex;
+    flex-direction: column;
+  }
+  :is(.editorial-founder,.editorial-manifesto,.editorial-faq) > .wrap {
+    flex: 1;
+    min-block-size: max(0px,calc(var(--chapter-height) - 2 * var(--chapter-pad)));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(14px,2.5svh,36px);
+    position: relative;
+    z-index: 1;
+  }
+  :is(.editorial-founder,.editorial-manifesto,.editorial-faq) .chapter-line { padding-bottom:clamp(8px,1.5svh,18px); }
+  .editorial-founder .founder-grid { margin-top:0; }
+  .editorial-founder h2 { font-size:clamp(40px,min(5.4vw,9svh),110px); margin-block:12px; }
+  .editorial-founder p { font-size:clamp(.875rem,1.15vw,1rem); line-height:1.55; margin-block:8px; }
+  .editorial-founder .founder-meta { margin-top:14px; padding-top:12px; }
+  .editorial-founder .text-link { margin-top:14px; }
+  .editorial-founder .archive-card img { max-block-size:clamp(180px,calc(var(--chapter-height) * .59),750px); }
+  .editorial-manifesto h2 { font-size:clamp(50px,min(9vw,17svh),148px); margin-top:0; }
+  .editorial-manifesto .manifesto-bottom { margin-top:0; padding-top:16px; }
+  .editorial-faq .faq { margin-top:0; }
+  .editorial-faq h2 { font-size:clamp(42px,min(6vw,10svh),96px); }
+  .editorial-faq summary { padding-block:clamp(12px,2svh,23px); }
+}

@@ -1,4 +1,155 @@
 ---
 import { site } from '../../data/site';
+import { showResults, chapterNumber } from '../../data/results';
+const links = [
+  { number:'01', label:'O clube', href:'#essencia' },
+  { number:'02', label:'Filosofia', href:'#treinamento' },
+  ...(showResults ? [{number:'03',label:'Resultados',href:'#resultados'}] : []),
+  { number:chapterNumber(3), label:'O fundador', href:'#fundador' },
+  { number:chapterNumber(4), label:'Contato', href:'#contato' },
+  { number:chapterNumber(5), label:'Informações', href:'#informacoes' },
+];
 ---
-<footer class="footer"><div class="wrap"><div class="footer-edition"><div class="display" aria-hidden="true">LUCAND.</div><span class="micro">FORÇA / DISCIPLINA / MOVIMENTO</span></div><div class="footer-top"><div><a class="brand" href="#inicio" aria-label="LUCAND — voltar ao início"><svg class="mark" viewBox="0 0 100 84" aria-hidden="true"><path fill="currentColor" d="M39 10H54L18 74H3ZM60 10H75L39 74H24ZM75 10L99 74H82L67 30Z"/></svg><div class="wordmark">LUCAND<small>TRAINING CLUB</small></div></a><p>A evolução é sua. Uma identidade inspirada em força, disciplina e movimento.</p></div><div class="footer-links"><div><span class="micro">Explore</span><a href="#essencia">O clube</a><a href="#treinamento">Filosofia</a><a href="#fundador">O fundador</a><a href="#informacoes">Informações</a></div><div><span class="micro">Conecte-se</span><a href={site.instagram} target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="#inicio">Voltar ao topo ↑</a></div></div></div><div class="footer-bottom"><span>© LUCAND · Conceito 2027 · Nome e identidade sujeitos à aprovação.</span><span>Direção criativa e desenvolvimento · <b>SPACE UNDERGROUND</b></span></div></div></footer>
+<footer class="footer closing-footer" id="rodape" aria-label="Rodapé da LUCAND">
+  <div class="wrap closing-wrap">
+    <div class="closing-masthead micro" data-motion-rule="bottom">
+      <span class="closing-edition"><span class="closing-dot" aria-hidden="true"></span> LUCAND / TRAINING CLUB</span>
+      <span>ATHLETIC HERITAGE — 2027</span>
+    </div>
+    <div class="closing-main">
+      <div class="closing-statement">
+        <span class="micro closing-kicker">O PRÓXIMO MOVIMENTO É SEU.</span>
+        <p class="display closing-headline">A evolução<br/><em>é sua.</em></p>
+        <p class="closing-description">Força, disciplina e movimento. Uma identidade construída em torno da evolução.</p>
+        <a class="closing-social" href={site.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Perfil do Lucas André (abre em nova aba)">
+          <svg class="social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg>
+          <span>Instagram <small>Perfil do Lucas André</small></span>
+          <svg class="closing-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+        </a>
+      </div>
+      <nav class="closing-nav" aria-label="Navegação do rodapé">
+        <span class="micro closing-kicker">01 / EXPLORE</span>
+        <ul>
+          {links.map(link => (
+            <li><a href={link.href}><span class="micro closing-number">{link.number}</span><span>{link.label}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="closing-return">
+        <span class="micro closing-kicker">02 / VOLTAR</span>
+        <a class="closing-top" href="#inicio" aria-label="Voltar ao topo" data-magnetic-top>
+          <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M36 57V15M17 34l19-19 19 19"/></svg>
+          <span class="micro">VOLTAR AO TOPO</span>
+        </a>
+        <span class="micro closing-endnote">FIM DA PÁGINA.<br/>INÍCIO DO PROCESSO.</span>
+      </div>
+    </div>
+    <div class="closing-signature" data-motion-rule="top">
+      <div class="closing-signature-meta micro"><span>FORÇA / DISCIPLINA / MOVIMENTO</span><span>01 — {chapterNumber(6)} / FIM DA EDIÇÃO</span></div>
+      <div class="closing-brand-art" aria-hidden="true">
+        <svg class="closing-word" viewBox="0 0 1000 238" preserveAspectRatio="xMinYMid meet" focusable="false"><text x="1" y="205" textLength="995" lengthAdjust="spacingAndGlyphs">LUCAND.</text></svg>
+        <div class="closing-emblem">
+          <svg viewBox="0 0 100 84" fill="currentColor" focusable="false"><path d="M39 10H54L18 74H3ZM60 10H75L39 74H24ZM75 10L99 74H82L67 30Z"/></svg>
+          <span>TRAINING<br/>CLUB</span>
+        </div>
+      </div>
+    </div>
+    <div class="closing-bottom" data-motion-rule="top">
+      <p>© LUCAND · Conceito 2027.<br/><span>Nome e identidade sujeitos à aprovação.</span></p>
+      <p class="closing-credit"><span>Direção criativa e desenvolvimento</span><strong>SPACE UNDERGROUND</strong></p>
+    </div>
+  </div>
+</footer>
+<style>
+  .closing-footer {
+    background:var(--ivy); color:var(--ivory);
+    padding-block:clamp(24px,4svh,52px) clamp(18px,2svh,28px);
+    border-top:1px solid var(--editorial-rule);
+  }
+  .closing-footer .closing-wrap {
+    width:var(--chapter-content-width,calc(min(100vw,var(--max)) - 2 * var(--pad)));
+    max-width:100%; padding-inline:0; container-type:inline-size;
+  }
+  .closing-masthead,.closing-signature-meta {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:8px 24px; color:var(--sage);
+    font-size:clamp(10px,.82cqw,12px);
+  }
+  .closing-masthead { border-bottom:1px solid var(--editorial-rule); padding-bottom:16px; }
+  .closing-edition { display:inline-flex; align-items:center; gap:10px; }
+  .closing-dot { width:7px; height:7px; flex:none; background:var(--sage); border-radius:50%; }
+  .closing-main { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr) minmax(0,.4fr); gap:clamp(24px,4cqw,64px); margin-block:clamp(26px,5svh,70px); align-items:start; }
+  .closing-main>* { min-width:0; }
+  .closing-kicker { display:block; color:var(--sage); margin-bottom:18px; }
+  .closing-headline { font-size:clamp(44px,6.9cqw,116px); line-height:.84; letter-spacing:-.025em; }
+  .closing-headline em { color:var(--sage); font-style:normal; display:inline-block; padding-bottom:.08em; }
+  .closing-description { max-width:39ch; font-size:clamp(.875rem,1.2cqw,1rem); line-height:1.65; color:var(--muted); margin:16px 0 20px; }
+  .closing-social {
+    display:grid; grid-template-columns:24px minmax(0,1fr) 20px; gap:12px; align-items:center;
+    width:min(100%,340px); min-height:64px; padding:12px 14px;
+    border:1px solid #b6bda06b; color:var(--ivory);
+    transition:background var(--duration-normal),color var(--duration-normal),border-color var(--duration-normal);
+  }
+  .closing-social span { font-weight:800; font-size:14px; }
+  .closing-social small { display:block; font-size:11px; font-weight:500; line-height:1.5; margin-top:3px; color:var(--sage); }
+  .closing-social svg { width:100%; }
+  .closing-social:hover,.closing-social:focus-visible { background:var(--sage); color:var(--ivy); border-color:var(--sage); }
+  .closing-social:hover small,.closing-social:focus-visible small { color:var(--ivy); }
+  .closing-nav ul { list-style:none; margin:0; padding:0; border-top:1px solid var(--editorial-rule); }
+  .closing-nav li { border-bottom:1px solid var(--editorial-rule); }
+  .closing-nav a { display:grid; grid-template-columns:28px minmax(0,1fr) 15px; align-items:center; gap:10px; min-height:44px; padding:8px 0; font-weight:650; font-size:clamp(.875rem,1.15cqw,1.05rem); transition:color var(--duration-fast); }
+  .closing-number { color:var(--sage); }
+  .closing-nav a svg { width:15px; height:15px; color:var(--sage); transition:transform var(--duration-normal) var(--ease-out); }
+  .closing-nav a:hover { color:var(--sage); }
+  .closing-return { display:flex; flex-direction:column; align-items:flex-end; text-align:right; }
+  .closing-top { display:flex; flex-direction:column; align-items:center; gap:12px; color:var(--sage); max-width:100%; }
+  .closing-top svg { width:clamp(64px,8cqw,120px); max-width:100%; height:auto; aspect-ratio:1; padding:14%; border-radius:50%; border:1px solid #b6bda080; transition:background var(--duration-normal),color var(--duration-normal),transform var(--duration-normal) var(--ease-out); }
+  .closing-top:hover svg,.closing-top:focus-visible svg { background:var(--sage); color:var(--ivy); }
+  .closing-top .micro { text-align:center; font-size:10px; }
+  .closing-endnote { margin-top:24px; color:var(--muted); line-height:1.7; }
+  .closing-signature { border-top:1px solid var(--editorial-rule); padding-top:14px; }
+  .closing-brand-art { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.13fr); align-items:center; gap:clamp(12px,2cqw,30px); padding-block:clamp(12px,2cqw,30px); }
+  .closing-word { display:block; width:100%; height:auto; color:var(--ivory); }
+  .closing-word text { font-family:var(--display); font-weight:900; font-size:270px; fill:currentColor; }
+  .closing-emblem { display:grid; gap:10px; color:var(--sage); justify-items:center; text-align:center; }
+  .closing-emblem svg { display:block; width:100%; max-width:150px; height:auto; }
+  .closing-emblem span { font:800 clamp(8px,1.15cqw,18px)/1.1 var(--body); letter-spacing:.12em; }
+  .closing-bottom { border-top:1px solid var(--editorial-rule); padding-top:16px; display:flex; align-items:start; justify-content:space-between; flex-wrap:wrap; gap:16px 24px; font-size:11px; line-height:1.6; color:var(--muted); }
+  .closing-bottom p { margin:0; }
+  .closing-credit { text-align:right; display:flex; flex-direction:column; gap:3px; }
+  .closing-credit strong { font-size:12px; letter-spacing:.08em; color:var(--ivory); }
+  [data-motion-rule] { border-color:transparent; }
+  @media(prefers-reduced-motion:no-preference) {
+    .closing-nav a:hover svg { transform:translate(3px,-3px); }
+  }
+  @media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .closing-top svg {
+      pointer-events:none;
+      transform:translate3d(var(--magnet-x,0px),var(--magnet-y,0px),0);
+      transition-duration:var(--duration-normal),var(--duration-normal),var(--motion-pointer-return);
+    }
+    .closing-top[data-magnetic-active] svg {
+      transition-duration:var(--duration-normal),var(--duration-normal),var(--motion-pointer);
+    }
+  }
+  @media(max-width:900px) {
+    .closing-main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .closing-return { grid-column:1/-1; flex-direction:row; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid var(--editorial-rule); padding-top:16px; text-align:left; }
+    .closing-return .closing-kicker,.closing-endnote { margin:0; }
+    .closing-top { flex-direction:row-reverse; }
+    .closing-top svg { width:48px; padding:10px; }
+    .closing-endnote { display:none; }
+  }
+  @media(max-width:600px) {
+    .closing-main { grid-template-columns:minmax(0,1fr); gap:28px; margin-block:24px; }
+    .closing-headline { font-size:clamp(50px,14cqw,88px); }
+    .closing-kicker { margin-bottom:12px; }
+    .closing-social { width:100%; }
+    .closing-nav a { min-height:48px; }
+    .closing-brand-art { grid-template-columns:minmax(0,1fr) minmax(0,.16fr); gap:8px; }
+    .closing-emblem { gap:4px; }
+    .closing-emblem span { font-size:8px; letter-spacing:0; }
+    .closing-credit { text-align:left; }
+    .closing-bottom { display:grid; gap:12px; }
+  }
+</style>

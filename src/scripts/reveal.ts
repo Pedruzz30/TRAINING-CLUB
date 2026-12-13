@@ -1,62 +1,139 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { chapters } from './motion/editorial';
+import { enterHero, leaveHero } from './motion/hero';
+import { motion } from './motion/tokens';
 
-/** Progressive enhancement: content is visible in the static HTML/CSS. */
+let initialized = false;
+
 export function initReveal(): void {
-  if (!document.querySelector('main')) return;
+  if (initialized) return;
+  initialized = true;
   gsap.registerPlugin(ScrollTrigger);
+
   const root = document.documentElement;
   const media = gsap.matchMedia();
+  const hero = document.querySelector<HTMLElement>('.focus-hero');
+  const initialHash = location.hash;
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const preference = '(prefers-reduced-motion: no-preference)';
+  let openingAvailable = !initialHash && navigation?.type === 'navigate' && scrollY < 80;
+  const played = new WeakSet<Element>();
 
-  media.add('(prefers-reduced-motion: no-preference)', () => {
-    const hero = document.querySelector<HTMLElement>('.focus-hero');
-    const animations = new Map<HTMLElement, gsap.core.Tween>();
-    let intro: gsap.core.Timeline | undefined;
-    // Do not replay the opening on deep links or restored scroll positions.
-    if (hero && !location.hash && scrollY < 80) {
-      const mark = hero.querySelector<SVGElement>('.focus-mark');
-      const markOpacity = mark ? getComputedStyle(mark).opacity : 1;
-      intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      intro.fromTo('.focus-masthead > span', { y: 5, opacity: .7 },
-        { y: 0, opacity: 1, duration: .32, stagger: .04, clearProps: 'transform,opacity' }, 0)
-        .fromTo('.focus-word', { clipPath: 'inset(16% 0 16% 0)', opacity: .65 },
-          { clipPath: 'inset(0%)', opacity: 1, duration: .62, clearProps: 'clipPath,opacity' }, .08)
-        .fromTo('.focus-mark', { opacity: 0 }, { opacity: markOpacity, duration: .65, clearProps: 'opacity' }, .12)
-        .fromTo('.focus-athlete', { opacity: .6 },
-          { opacity: 1, duration: .58, clearProps: 'opacity' }, .18)
-        .fromTo('.hero-line', { y: 8, opacity: .72 },
-          { y: 0, opacity: 1, duration: .42, clearProps: 'transform,opacity' }, .32)
-        .fromTo('.focus-copy p, .focus-actions', { opacity: .76 },
-          { opacity: 1, duration: .36, stagger: .05, clearProps: 'opacity' }, .4);
-    }
-    for (const target of document.querySelectorAll<HTMLElement>('.reveal')) {
-      // Never hide content completely; keep keyboard and anchor navigation usable.
-      const tween = gsap.fromTo(target, { y: 14, opacity: .72 }, {
-        y: 0, opacity: 1, duration: .65, ease: 'power2.out', clearProps: 'transform,opacity',
-        scrollTrigger: { trigger: target, start: 'top 92%', once: true },
-      });
-      animations.set(target, tween);
+  media.add(preference, context => {
+    // Choose the editorial staging once. Responsive CSS remains in charge of layout.
+    const wide = matchMedia('(min-width: 1001px)').matches;
+    const travel = wide ? motion.distance.standard
+      : matchMedia('(min-width: 701px)').matches ? motion.distance.tablet : motion.distance.compact;
+    const running = new Map<HTMLElement, gsap.core.Timeline>();
+    const beats = new Map<HTMLElement, (timeline: gsap.core.Timeline) => void>();
+    const playOpening = openingAvailable && scrollY < 80;
+    openingAvailable = false;
+
+    function finish(target: HTMLElement) {
+      observer?.unobserve(target);
+      played.add(target);
+      running.get(target)?.progress(1);
     }
 
-    function revealOnFocus(event: FocusEvent) {
-      if (!(event.target instanceof Element)) return;
-      if (hero?.contains(event.target)) intro?.progress(1);
-      for (const [element, tween] of animations) {
-        if (element.contains(event.target)) tween.progress(1);
+    const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!(target instanceof HTMLElement) || !isIntersecting || played.has(target)) continue;
+        observer?.unobserve(target);
+        played.add(target);
+        const add = beats.get(target);
+        if (!add) continue;
+        // Observer callbacks run outside the original matchMedia registration.
+        context.add(() => {
+          const timeline = gsap.timeline({
+            defaults: { ease: motion.ease.arrive },
+            onComplete: () => { running.delete(target); },
+          });
+          if (target.hasAttribute('data-motion-rule')) {
+            timeline.fromTo(target, { '--rule-progress': .08 }, {
+              '--rule-progress': 1, duration: motion.duration.reveal, clearProps: '--rule-progress',
+            }, 0);
+          }
+          running.set(target, timeline);
+          add(timeline);
+        });
       }
+    }, { rootMargin: '0px 0px 4% 0px' }) : undefined;
+
+    const fragment = document.getElementById(initialHash.slice(1));
+    for (const [id, arrange] of Object.entries(chapters)) {
+      const chapter = document.getElementById(id);
+      if (!chapter || chapter === fragment) continue;
+      arrange((selector, add) => {
+        for (const target of chapter.querySelectorAll<HTMLElement>(selector)) {
+          if (played.has(target)) continue;
+          beats.set(target, timeline => add(timeline, gsap.utils.selector(target)));
+          observer?.observe(target);
+        }
+      }, wide, travel);
     }
-    document.addEventListener('focusin', revealOnFocus);
+
+    if (hero && playOpening) {
+      const timeline = enterHero(hero);
+      timeline.eventCallback('onComplete', () => {
+        delete hero.dataset.motionOpening;
+        running.delete(hero);
+      });
+      hero.dataset.motionOpening = '';
+      running.set(hero, timeline);
+    }
+
+    const finishFocused = (event: FocusEvent) => {
+      if (!(event.target instanceof Element)) return;
+      for (const target of new Set([...beats.keys(), ...running.keys()])) {
+        if (target.contains(event.target)) finish(target);
+      }
+    };
+    // A native click must be actionable even during the opening.
+    const finishOpening = () => { if (hero && running.has(hero)) finish(hero); };
+    document.addEventListener('focusin', finishFocused);
+    window.addEventListener('hashchange', finishOpening);
+    for (const target of beats.keys()) {
+      if (target.contains(document.activeElement)) finish(target);
+    }
+
     root.dataset.motion = 'active';
-    let active = true;
-    void document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh(); });
     return () => {
-      active = false;
+      observer?.disconnect();
+      beats.clear();
+      running.clear();
+      document.removeEventListener('focusin', finishFocused);
+      window.removeEventListener('hashchange', finishOpening);
       delete root.dataset.motion;
-      document.removeEventListener('focusin', revealOnFocus);
-      animations.clear();
+      if (hero) delete hero.dataset.motionOpening;
     };
   });
 
-  // Browsers restore the page from bfcache; keep the context in that case.
+  media.add(`(min-width: 1001px) and (pointer: fine) and ${preference}`, () => {
+    if (hero) leaveHero(hero);
+    // Inner layers own scroll depth. Masks and hover scaling stay on their parents.
+    for (const frame of document.querySelectorAll<HTMLElement>(
+      '.experience-artwork:not(.performance), .discipline-photo, .portrait-frame[data-portrait="approved"]',
+    )) {
+      const photo = frame.querySelector('img, .equipment-study');
+      if (!photo) continue;
+      gsap.fromTo(photo, { yPercent: -motion.parallax.photoPercent, scale: 1.024 }, {
+        yPercent: motion.parallax.photoPercent, scale: 1.024, ease: 'none',
+        scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: motion.parallax.scrub },
+      });
+    }
+    const mark = document.querySelector('#contato .huge-mark');
+    if (mark) gsap.fromTo(mark, { y: -motion.parallax.mark }, {
+      y: motion.parallax.mark, ease: 'none',
+      scrollTrigger: { trigger: '#contato', start: 'top bottom', end: 'bottom top', scrub: motion.parallax.scrub },
+    });
+
+    let active = true;
+    void document.fonts.ready.then(() => { if (active) ScrollTrigger.refresh(); });
+    return () => { active = false; };
+  });
+
+  // A change from initially reduced motion must never launch a late opening.
+  openingAvailable = false;
   window.addEventListener('pagehide', event => { if (!event.persisted) media.revert(); });
 }

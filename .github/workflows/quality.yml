@@ -14,17 +14,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: .nvmrc
+          cache: npm
       - name: Install dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
-          else
-            echo "::warning::Lockfile missing; commit package-lock.json after validating npm install"
-            npm install --no-audit --no-fund
-          fi
+        run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run quality
+      - name: Upload experience visual review
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: experience-visual-review
+          path: |
+            test-results/**/experience-*.png
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload hero visual review
         uses: actions/upload-artifact@v4
         if: always()

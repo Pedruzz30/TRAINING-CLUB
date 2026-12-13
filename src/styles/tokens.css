@@ -23,6 +23,10 @@
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --duration-fast: 180ms;
   --duration-normal: 320ms;
+  --motion-feedback: 220ms;
+  --motion-pointer: 160ms;
+  --motion-pointer-return: 280ms;
+  --motion-archive-panel: 430ms;
   --focus-ring: #d3d9b8;
   --text-on-light: #151c17;
 }

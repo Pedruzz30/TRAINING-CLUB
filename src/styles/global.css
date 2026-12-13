@@ -152,7 +152,10 @@ to{opacity:1;transform:scale(1)}
 @media(max-width:700px){
 .nav-inner{height:66px}
 .menu{display:flex}
-.links{display:none;position:absolute;top:66px;left:0;right:0;background:var(--ivy);padding:24px var(--pad) 30px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0}
+.links{display:none;position:absolute;top:100%;left:0;right:0;background:var(--ivy);padding:24px var(--pad) 30px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0;max-height:calc(100vh - var(--focus-header-space));max-height:calc(100dvh - var(--focus-header-space));overflow-y:auto;overscroll-behavior-y:contain}
+.links a{flex-shrink:0}
+.menu{visibility:hidden}
+.navigation-ready .menu{visibility:visible}
 .links.open{display:flex}
 .links a{padding:17px 0;border-bottom:1px solid var(--line);font-size:16px}
 .wordmark{font-size:20px}
@@ -219,12 +222,6 @@ to{opacity:1;transform:scale(1)}
 
 }
 
-/* Keep mobile navigation usable without JavaScript. */
-@media (max-width: 700px) {
-  html:not(.navigation-ready) .nav-inner { height: auto; flex-wrap: wrap; padding-block: 14px; }
-  html:not(.navigation-ready) .links { display: flex; position: static; flex-basis: 100%; padding: 0; border: 0; }
-  html:not(.navigation-ready) .menu { display: none; }
-}
 /* Athletic Heritage / typography and interaction primitives */
 .display, .train-card h3, .record-data strong { font-weight: 900; }
 .hero h1 { letter-spacing: -.025em; }

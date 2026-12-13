@@ -1,0 +1,106 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { photo?: ImageMetadata; alt?: string; kind: 'environment' | 'strength' | 'performance'; }
+const { kind, photo, alt = "" } = Astro.props;
+const sizes = kind === 'environment'
+  ? '(min-width: 1001px) and (min-height: 500px) min(49vw, 126vh, 1080px), (max-width: 400px) calc(100vw - 44px), 89vw'
+  : kind === 'strength'
+    ? '(min-width: 1001px) and (min-height: 500px) min(27vw, 69vh, 590px), (max-width: 400px) calc(100vw - 44px), (max-width: 600px) 89vw, 44vw'
+    : '(min-width: 1001px) and (min-height: 500px) min(27vw, 69vh, 590px), (max-width: 400px) calc(100vw - 44px), (max-width: 600px) 89vw, 44vw';
+const imageWidths = photo
+  ? [...new Set([320,480,640,768,960,1200,1440].filter(w => w < Math.min(photo.width,1600)).concat(Math.min(photo.width,1600)))].sort((a,b) => a-b)
+  : [];
+const quality = kind === 'environment' ? 76 : 78;
+const labels = {
+  environment: 'Ambiente de treino',
+  strength: 'Treinamento de força',
+  performance: 'Treinamento em movimento',
+};
+const codes = { environment:'01', strength:'02', performance:'03' };
+/* SVG studies remain available for future layouts without approved media. */
+---
+<div class:list={['experience-artwork', kind]} data-experience-artwork={kind} data-asset-state={photo ? "concept" : "placeholder"}>
+  {!photo && <div class="art-meta micro"><span>LUCAND / {codes[kind]}</span><span>ESTUDO VISUAL</span></div>}
+  <div class="art-motion" aria-hidden={photo ? undefined : "true"}>
+  <div class="art-visual">
+  {photo ? (
+    <Picture src={photo} alt={alt} formats={['avif','webp']} fallbackFormat="webp" quality={quality} widths={imageWidths} sizes={sizes} loading="lazy" decoding="async" />
+  ) : kind === 'environment' ? (
+    <svg class="equipment-study" viewBox="0 0 800 320" aria-hidden="true" fill="none" stroke="currentColor">
+      <g stroke-width="1" opacity=".24"><path d="M0 246H800M0 282H800M0 310H800M400 208 150 320M400 208 650 320M400 208 400 320"/><path d="M0 39H800M0 211H800M48 39V211M752 39V211"/><path d="M400 39V211M200 39V211M600 39V211"/></g>
+      <g stroke-width="5" stroke-linejoin="round" opacity=".86">
+        <path d="M75 255V65H228V255M92 65 114 46H248V237L228 255M75 65 95 46M228 65 248 46M75 255H97M220 255H241"/>
+        <path d="M290 255V65H443V255M307 65 329 46H463V237L443 255M290 65 310 46M443 65 463 46M290 255H312M435 255H456"/>
+      </g>
+      <g stroke-width="2" opacity=".6"><path d="M94 83V232M211 83V232M309 83V232M426 83V232" stroke-dasharray="2 10"/><path d="M60 160H245M275 160H460"/><rect x="75" y="132" width="12" height="56"/><rect x="89" y="138" width="9" height="44"/><rect x="217" y="132" width="12" height="56"/><rect x="290" y="132" width="12" height="56"/><rect x="432" y="132" width="12" height="56"/></g>
+      <g stroke-width="4" stroke-linejoin="round"><path d="M505 255 523 178H718L738 255M515 217H729M520 178 540 161H734L718 178M738 255 758 236V204"/><path d="M525 165H704M533 204H715"/></g>
+      <g stroke-width="2" opacity=".8"><path d="M537 150H568m-26-11v22m21-22v22M581 150H612m-26-11v22m21-22v22M625 150H656m-26-11v22m21-22v22M669 150H700m-26-11v22m21-22v22M550 193H581m-26-11v22m21-22v22M603 193H634m-26-11v22m21-22v22M656 193H687m-26-11v22m21-22v22"/></g>
+    </svg>
+  ) : kind === 'strength' ? (
+    <svg class="equipment-study" viewBox="0 0 420 280" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round">
+      <circle cx="210" cy="140" r="110" stroke-dasharray="2 8" opacity=".35"/>
+      <g transform="rotate(-22 210 140)" stroke-width="3"><path d="M24 140H396M145 131H275V149H145Z"/><rect x="59" y="93" width="30" height="94"/><rect x="90" y="71" width="33" height="138"/><rect x="124" y="82" width="20" height="116"/><rect x="276" y="82" width="20" height="116"/><rect x="297" y="71" width="33" height="138"/><rect x="331" y="93" width="30" height="94"/></g>
+      <path d="M210 15V265M15 140H405" opacity=".18"/>
+    </svg>
+  ) : (
+    <svg class="equipment-study" viewBox="0 0 420 280" aria-hidden="true" fill="none" stroke="currentColor">
+      <circle cx="210" cy="140" r="110" stroke-dasharray="2 8" opacity=".35"/>
+      <path d="M166 108C122 19 298 19 254 108M185 95C161 46 259 46 235 95" stroke-width="4" stroke-linecap="round"/>
+      <path d="M166 108Q210 85 254 108C300 128 314 187 277 221Q210 254 143 221C106 187 120 128 166 108Z" stroke-width="3"/>
+      <path d="M157 212Q210 237 263 212M210 15V265M15 140H405" opacity=".24"/>
+    </svg>
+  )}
+  </div>
+  </div>
+  {photo ? <span class="art-credit micro">IMAGEM CONCEITUAL</span> : <div class="art-bottom"><span>{labels[kind]}</span><span class="micro">FOTOGRAFIA A DEFINIR</span></div>}
+</div>
+<style>
+  .experience-artwork {
+    position:relative; isolation:isolate; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:space-between;
+    aspect-ratio:4/3; background:var(--forest); color:var(--sage);
+    padding:clamp(14px,2vw,24px);
+  }
+  .experience-artwork.environment { aspect-ratio:16/9; background:var(--ivy); }
+  .experience-artwork.strength { background:var(--charcoal); aspect-ratio:3/4; }
+  .art-motion { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .art-visual { position:absolute; inset:0; }
+  .art-visual :global(picture), .art-visual :global(img) { display:block; width:100%; height:100%; object-fit:cover; }
+  .environment .art-visual :global(img) { object-position:50% 53%; }
+  .strength .art-visual :global(img) { object-position:50% 36%; }
+  .performance .art-visual :global(img) { object-position:50% 0%; }
+  .art-credit { position:absolute; z-index:1; bottom:12px; right:12px; padding:8px 10px; color:var(--ivory); background:var(--ivy); font-size:10px; letter-spacing:.06em; }
+  @media(min-width:1001px) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .experience-artwork[data-asset-state="concept"]:not(.performance) .art-visual { inset:-8px 0; }
+  }
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .art-visual { transition:transform .65s var(--ease-out); }
+    .experience-artwork:hover .art-visual { transform:scale(1.035); }
+    .performance .art-visual { transform-origin:center top; }
+  }
+  .experience-artwork::before {
+    content:""; position:absolute; inset:0; z-index:-1; opacity:.14;
+    background-image:linear-gradient(90deg,#b6bda022 1px,transparent 1px),linear-gradient(#b6bda022 1px,transparent 1px);
+    background-size:32px 32px;
+  }
+  .art-meta,.art-bottom { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:baseline; gap:4px 12px; position:relative; z-index:1; }
+  .art-meta { border-bottom:1px solid #b6bda044; padding-bottom:9px; }
+  .art-bottom { border-top:1px solid #b6bda044; padding-top:9px; }
+  .art-bottom>span:first-child { font-family:var(--display); font-size:clamp(20px,3vw,36px); font-weight:900; text-transform:uppercase; color:var(--ivory); }
+  .equipment-study { position:absolute; inset:18% 6%; width:88%; height:64%; opacity:.74; }
+  @media(min-width:1001px) and (min-height:500px) {
+    .environment .art-visual :global(img) { object-position:50% 57%; }
+    .strength .art-visual :global(img) { object-position:50% 27%; }
+    .performance .art-visual :global(img) { object-position:50% 0%; }
+    .art-credit { bottom:6px; right:6px; padding:4px 6px; font-size:9px; }
+  }
+  @media(max-width:600px) {
+    .experience-artwork.environment { aspect-ratio:4/3; }
+    .experience-artwork.strength { aspect-ratio:4/5; }
+    .environment .art-visual :global(img) { object-position:53% 50%; }
+    .strength .art-visual :global(img) { object-position:50% 30%; }
+    .art-meta,.art-bottom .micro { font-size:9px; }
+    .equipment-study { inset:21% 4%; width:92%; height:58%; }
+  }
+</style>
