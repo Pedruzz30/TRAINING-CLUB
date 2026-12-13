@@ -5,8 +5,12 @@ import { site } from '../../data/site';
 <section class="manifesto editorial-manifesto" id="contato">
   <svg class="huge-mark" viewBox="0 0 100 84" aria-hidden="true"><path fill="currentColor" d="M39 10H54L18 74H3ZM60 10H75L39 74H24ZM75 10L99 74H82L67 30Z"/></svg>
   <div class="wrap">
-    <div class="chapter-line reveal"><span class="eyebrow">{chapterNumber(5)} / O próximo capítulo</span><span class="micro">LUCAND / 2027</span></div>
-    <h2 class="display reveal">O futuro se<br>constrói <em>em movimento.</em></h2>
+    <div class="chapter-line reveal" data-motion-rule="bottom"><span class="eyebrow">{chapterNumber(5)} / O próximo capítulo</span><span class="micro">LUCAND / 2027</span></div>
+    <h2 class="display reveal manifesto-title"><span class="manifesto-line">O futuro se</span> <span class="manifesto-line">constrói <em>em movimento.</em></span></h2>
     <div class="manifesto-bottom reveal"><p>Um novo projeto, uma nova etapa. Acompanhe a trajetória do Lucas e fique por dentro das novidades da futura LUCAND.</p><a class="btn" href={site.instagram} target="_blank" rel="noopener noreferrer">Acompanhar no Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
   </div>
 </section>
+<style>
+  .manifesto-line { display:block; }
+  .editorial-manifesto [data-motion-rule] { border-color:transparent; --motion-rule-color:#151c1740; }
+</style>

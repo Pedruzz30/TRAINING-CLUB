@@ -744,6 +744,17 @@ test('soft section assist eases both directions and respects native navigation',
   await expect.poll(async()=>await distance()).toBeLessThan(-25);
   await page.waitForTimeout(600);
   expect(await distance()).toBeLessThan(-25);
+
+  // Native keyboard input still cancels the wheel correction with the depth timelines active.
+  await page.evaluate(() => window.scrollBy({ top: document.querySelector('#treinamento')!.getBoundingClientRect().top
+    - document.querySelector('.nav')!.getBoundingClientRect().bottom - 180, behavior: 'instant' }));
+  await expect.poll(async () => Math.abs(await distance() - 180)).toBeLessThan(3);
+  await page.mouse.wheel(0, 120);
+  await expect(root).toHaveAttribute('data-scroll-settling', 'true');
+  await page.keyboard.press('Home');
+  await expect(root).not.toHaveAttribute('data-scroll-settling', 'true');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
+
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(root).not.toHaveAttribute('data-scroll-assist','soft');
   await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));

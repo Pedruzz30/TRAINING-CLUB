@@ -532,6 +532,16 @@ body:has(.focus-hero) {
 }
 
 
+/* Keep the original border geometry while the painted rule draws across it. */
+[data-motion-rule] { position:relative; }
+[data-motion-rule]::after {
+  content:""; position:absolute; inset-inline:0; height:1px;
+  background:var(--motion-rule-color,var(--editorial-rule));
+  pointer-events:none; transform:scaleX(var(--rule-progress,1)); transform-origin:left;
+}
+[data-motion-rule="top"]::after { top:-1px; }
+[data-motion-rule="bottom"]::after { bottom:-1px; }
+
 /* Keep the layout and anchor fixed; only the visible circle moves. */
 .focus-scroll[data-magnetic-scroll] { position:relative; isolation:isolate; }
 .focus-scroll[data-magnetic-scroll] svg {
@@ -546,9 +556,9 @@ body:has(.focus-hero) {
 @media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
   .focus-scroll[data-magnetic-scroll] svg {
     transform:translate3d(var(--magnet-x,0px),var(--magnet-y,0px),0);
-    transition:background var(--duration-fast),color var(--duration-fast),transform 280ms var(--ease-out);
+    transition:background var(--duration-fast),color var(--duration-fast),transform var(--motion-pointer-return) var(--ease-out);
   }
   .focus-scroll[data-magnetic-active] svg {
-    transition-duration:var(--duration-fast),var(--duration-fast),140ms;
+    transition-duration:var(--duration-fast),var(--duration-fast),var(--motion-pointer);
   }
 }

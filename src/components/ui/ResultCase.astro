@@ -58,7 +58,8 @@ const facts = [
   .result-placeholder svg { width:min(75%,320px); height:auto; max-height:68%; min-height:0; }
   .result-placeholder .micro { color:var(--ivory); font-size:clamp(9px,.85cqw,12px); }
   .result-placeholder .placeholder-note { color:var(--sage); font-size:9px; }
-  .result-stamp { position:absolute; top:12px; left:12px; background:var(--ivy); color:var(--ivory); padding:6px 9px; font-size:9px; }
+  .result-stamp { position:absolute; z-index:2; top:12px; left:12px; background:var(--ivy); color:var(--ivory); padding:6px 9px; font-size:9px; }
+  .result-image :global(.result-outgoing) { position:absolute; z-index:1; inset:0; pointer-events:none; }
   .result-figure figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; color:var(--forest); padding-top:8px; font-size:9px; }
   .result-index { color:var(--forest); }
   .result-content h3 { font-size:clamp(36px,5.4cqw,80px); line-height:.94; margin:12px 0; }
@@ -79,7 +80,20 @@ const facts = [
     .result-content h3 { font-size:clamp(38px,11cqw,68px); }
   }
   @media(prefers-reduced-motion:no-preference) {
-    .result-case[data-active] { animation:result-arrival .32s var(--ease-out) both; }
+    .result-case[data-active] { animation:result-arrival var(--motion-archive-panel) var(--ease-out); }
+    .result-case[data-active] .result-image :global(picture),
+    .result-case[data-active] .result-placeholder { animation:result-mask var(--motion-archive-panel) var(--ease-out); }
+    .result-case[data-active] .result-image :global(.result-outgoing) {
+      animation:result-crossfade var(--motion-archive-panel) var(--ease-out) both;
+    }
+    .result-case[data-active] :is(.result-index,.result-content h3,.result-facts) {
+      animation:result-detail var(--motion-feedback) var(--ease-out) both;
+    }
+    .result-case[data-active] .result-content h3 { animation-delay:45ms; }
+    .result-case[data-active] .result-facts { animation-delay:90ms; }
     @keyframes result-arrival { from { transform:translateY(5px); } to { transform:none; } }
+    @keyframes result-mask { from { clip-path:inset(0 21% 0 0); } to { clip-path:inset(0); } }
+    @keyframes result-crossfade { from { opacity:.82; } to { opacity:0; } }
+    @keyframes result-detail { from { translate:-6px 0; } to { translate:0 0; } }
   }
 </style>

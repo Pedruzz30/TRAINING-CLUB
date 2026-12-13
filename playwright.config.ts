@@ -15,5 +15,9 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    ...(process.env.PLAYWRIGHT_CROSS_BROWSER === 'true' ? [
+      { name: 'firefox-motion', use: { ...devices['Desktop Firefox'] }, testMatch: 'motion.spec.ts' },
+      { name: 'webkit-motion', use: { ...devices['Desktop Safari'] }, testMatch: 'motion.spec.ts' },
+    ] : []),
   ],
 });

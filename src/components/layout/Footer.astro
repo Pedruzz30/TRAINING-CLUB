@@ -12,7 +12,7 @@ const links = [
 ---
 <footer class="footer closing-footer" id="rodape" aria-label="Rodapé da LUCAND">
   <div class="wrap closing-wrap">
-    <div class="closing-masthead micro">
+    <div class="closing-masthead micro" data-motion-rule="bottom">
       <span class="closing-edition"><span class="closing-dot" aria-hidden="true"></span> LUCAND / TRAINING CLUB</span>
       <span>ATHLETIC HERITAGE — 2027</span>
     </div>
@@ -37,14 +37,14 @@ const links = [
       </nav>
       <div class="closing-return">
         <span class="micro closing-kicker">02 / VOLTAR</span>
-        <a class="closing-top" href="#inicio" aria-label="Voltar ao topo">
+        <a class="closing-top" href="#inicio" aria-label="Voltar ao topo" data-magnetic-top>
           <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M36 57V15M17 34l19-19 19 19"/></svg>
           <span class="micro">VOLTAR AO TOPO</span>
         </a>
         <span class="micro closing-endnote">FIM DA PÁGINA.<br/>INÍCIO DO PROCESSO.</span>
       </div>
     </div>
-    <div class="closing-signature">
+    <div class="closing-signature" data-motion-rule="top">
       <div class="closing-signature-meta micro"><span>FORÇA / DISCIPLINA / MOVIMENTO</span><span>01 — {chapterNumber(6)} / FIM DA EDIÇÃO</span></div>
       <div class="closing-brand-art" aria-hidden="true">
         <svg class="closing-word" viewBox="0 0 1000 238" preserveAspectRatio="xMinYMid meet" focusable="false"><text x="1" y="205" textLength="995" lengthAdjust="spacingAndGlyphs">LUCAND.</text></svg>
@@ -54,7 +54,7 @@ const links = [
         </div>
       </div>
     </div>
-    <div class="closing-bottom">
+    <div class="closing-bottom" data-motion-rule="top">
       <p>© LUCAND · Conceito 2027.<br/><span>Nome e identidade sujeitos à aprovação.</span></p>
       <p class="closing-credit"><span>Direção criativa e desenvolvimento</span><strong>SPACE UNDERGROUND</strong></p>
     </div>
@@ -118,9 +118,19 @@ const links = [
   .closing-bottom p { margin:0; }
   .closing-credit { text-align:right; display:flex; flex-direction:column; gap:3px; }
   .closing-credit strong { font-size:12px; letter-spacing:.08em; color:var(--ivory); }
+  [data-motion-rule] { border-color:transparent; }
   @media(prefers-reduced-motion:no-preference) {
     .closing-nav a:hover svg { transform:translate(3px,-3px); }
-    .closing-top:hover svg { transform:translateY(-4px); }
+  }
+  @media (any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference) {
+    .closing-top svg {
+      pointer-events:none;
+      transform:translate3d(var(--magnet-x,0px),var(--magnet-y,0px),0);
+      transition-duration:var(--duration-normal),var(--duration-normal),var(--motion-pointer-return);
+    }
+    .closing-top[data-magnetic-active] svg {
+      transition-duration:var(--duration-normal),var(--duration-normal),var(--motion-pointer);
+    }
   }
   @media(max-width:900px) {
     .closing-main { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }

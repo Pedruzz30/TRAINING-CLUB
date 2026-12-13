@@ -11,7 +11,7 @@ const widths = portrait ? [...new Set([320,480,640,800,960].filter(w => w < port
 ---
 <section class="founder section editorial-founder founder-preview" id="fundador" aria-labelledby="founder-title">
   <div class="wrap founder-wrap">
-    <div class="chapter-line reveal"><span class="eyebrow">{chapterNumber(4)} / Por trás da LUCAND</span><span class="micro">ORIGEM / 2027</span></div>
+    <div class="chapter-line reveal" data-motion-rule="bottom"><span class="eyebrow">{chapterNumber(4)} / Por trás da LUCAND</span><span class="micro">ORIGEM / 2027</span></div>
     <div class="founder-spread">
       <figure class="founder-portrait reveal">
         <div class="portrait-frame" data-portrait={portrait ? 'approved' : 'pending'}>
@@ -36,7 +36,7 @@ const widths = portrait ? [...new Set([320,480,640,800,960].filter(w => w < port
       </figure>
       <div class="founder-profile reveal">
         <span class="micro founder-kicker">A ORIGEM DO MOVIMENTO.</span>
-        <h2 class="display" id="founder-title">{founder.firstName}<em>{founder.lastName}.</em></h2>
+        <h2 class="display" id="founder-title"><span class="founder-name-line">{founder.firstName}</span> <em>{founder.lastName}.</em></h2>
         <span class="founder-role">{founder.role}</span>
         <div class="founder-story">
           {founder.biography ? <p>{founder.biography}</p> : (
@@ -49,7 +49,7 @@ const widths = portrait ? [...new Set([320,480,640,800,960].filter(w => w < port
         <a class="btn founder-contact" href={site.instagram} target="_blank" rel="noopener noreferrer">Conheça o Lucas no Instagram <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       </div>
     </div>
-    <div class="founder-signature micro reveal">
+    <div class="founder-signature micro reveal" data-motion-rule="top">
       <span>LUCAND / ATHLETIC HERITAGE</span>
       <span>O COMEÇO DE UM NOVO CAPÍTULO.</span>
     </div>
@@ -72,6 +72,7 @@ const widths = portrait ? [...new Set([320,480,640,800,960].filter(w => w < port
   .founder-portrait figcaption { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; padding-top:8px; color:#526343; font-size:9px; }
   .founder-kicker { color:#526343; display:block; }
   .founder-preview .founder-profile h2 { font-size:clamp(54px,11cqw,146px); line-height:.84; letter-spacing:-.035em; margin:clamp(14px,2vw,28px) 0 16px; overflow-wrap:anywhere; }
+  .founder-name-line { display:block; }
   .founder-preview .founder-profile h2 em { display:block; color:#526343; font-style:normal; padding-bottom:.05em; }
   .founder-role { display:block; text-transform:uppercase; font-weight:700; font-size:clamp(12px,1.2vw,16px); color:#41483b; letter-spacing:.035em; }
   .founder-story { border-top:1px solid var(--paper-rule); margin-top:clamp(18px,2vw,28px); padding-top:14px; }
@@ -81,6 +82,7 @@ const widths = portrait ? [...new Set([320,480,640,800,960].filter(w => w < port
   .founder-contact:hover { background:var(--forest); color:var(--ivory); }
   .founder-contact:focus-visible { outline-color:var(--ivy); }
   .founder-signature { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; border-top:1px solid var(--paper-rule); padding-top:14px; color:#526343; }
+  .founder-preview [data-motion-rule] { border-color:transparent; --motion-rule-color:var(--paper-rule); }
   @media(min-width:1001px) and (min-height:500px) {
     .founder-preview { padding-block:var(--chapter-pad,20px); }
     .founder-preview .founder-wrap { justify-content:space-between; gap:clamp(10px,1.7svh,24px); }

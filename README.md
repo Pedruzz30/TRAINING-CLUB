@@ -38,7 +38,7 @@ O projeto usa Astro 7, TypeScript, GSAP/ScrollTrigger, fontes locais via Fontsou
 
 O build padrão mantém `noindex,nofollow`. O `robots.txt` permite que o crawler leia essa diretiva e não anuncia sitemap. Após aprovação editorial e de publicação, configure `LUCAND_SITE_URL` com a origem HTTPS definitiva e `LUCAND_PUBLIC=true` apenas no contexto de produção. O build exige uma origem quando o modo público é ativado. Ele então emite canonical, metadados sociais com URLs absolutas e sitemap. Confirme as autorizações de imagens e os dados reais da instituição antes dessa transição.
 
-Veja o [relatório da Fase 02](docs/phase-02-audit.md) e o [plano de movimento da Fase 03](docs/gsap-phase-03.md).
+Veja o [relatório da Fase 02](docs/phase-02-audit.md), o [plano de movimento](docs/gsap-phase-03.md) e o [relatório de implementação da Fase 03](docs/phase-03-motion-report.md).
 
 ## Desenvolvimento e testes simultâneos
 

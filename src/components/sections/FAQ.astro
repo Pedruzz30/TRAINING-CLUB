@@ -19,3 +19,29 @@ const questions = [
     </div>
   </div>
 </section>
+<style>
+  .faq-question { text-underline-offset:.2em; }
+  .editorial-faq summary:is(:focus-visible,:active) .faq-question { text-decoration:underline; }
+  @media (hover:hover) {
+    .editorial-faq summary:hover .faq-question { text-decoration:underline; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .editorial-faq summary::after {
+      color:transparent;
+      background:
+        linear-gradient(var(--sage) 0 0) center / 14px 1px no-repeat,
+        linear-gradient(var(--sage) 0 0) center / 1px 14px no-repeat;
+      transition:background-size var(--motion-feedback) var(--ease-out);
+    }
+    .editorial-faq details[open] summary::after { background-size:14px 1px, 1px 0; }
+    @supports (interpolate-size:allow-keywords) and selector(::details-content) {
+      .editorial-faq details { interpolate-size:allow-keywords; }
+      .editorial-faq details::details-content {
+        block-size:0;
+        overflow:clip;
+        transition:block-size var(--motion-feedback) var(--ease-out), content-visibility var(--motion-feedback) allow-discrete;
+      }
+      .editorial-faq details[open]::details-content { block-size:auto; }
+    }
+  }
+</style>
