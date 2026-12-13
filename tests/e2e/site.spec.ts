@@ -516,3 +516,26 @@ test('hero controls work with keyboard and enlarged text without JavaScript', as
     await page.close();
   }
 });
+
+test('academy experience presents three conceptual panels with responsive layout', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#essencia');
+    await page.evaluate(() => document.fonts.ready);
+    const section = page.locator('#essencia');
+    await expect(section.getByRole('heading', { level: 2 })).toHaveText(/Mais que treino\.\s*Evolução real\./);
+    await expect(section.locator('[data-experience-artwork]')).toHaveCount(3);
+    await expect(section.locator('.experience-story')).toHaveCount(2);
+    await expect(section.getByRole('link', { name: 'Nossa filosofia' })).toHaveAttribute('href', '#treinamento');
+    await expect(section.locator('.experience-footer')).toContainText('serão confirmadas');
+    const layout = await section.evaluate(el => {
+      const a = el.querySelectorAll('.experience-story');
+      const first = a[0].getBoundingClientRect();
+      const second = a[1].getBoundingClientRect();
+      return { stacked: second.top >= first.bottom - 1, sideBySide: second.left >= first.right - 1, fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 };
+    });
+    expect(layout.fits).toBe(true);
+    expect(width <= 600 ? layout.stacked : layout.sideBySide).toBe(true);
+  }
+});
